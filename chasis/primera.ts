@@ -33,7 +33,7 @@ const Y = new THREE.Vector3(0, 1, 0);
 const PESOS = [1, 2, 4, 6, 8, 9, 10, 9, 8, 6, 4, 2, 1];
 const CAMPANA = [1, 4, 6, 4, 1];
 
-export function primeraPersona(camino: (p: number, out: THREE.Vector3) => THREE.Vector3, mundos: Mundo[], o: { fov?: number; arriba?: THREE.Vector3 } = {}) {
+export function primeraPersona(camino: (p: number, out: THREE.Vector3) => THREE.Vector3, mundos: Mundo[], o: { fov?: number; arriba?: THREE.Vector3; tele?: boolean } = {}) {
   const FOV = o.fov ?? 52;
   const arriba = o.arriba ?? Y;
   const P = new THREE.Vector3();
@@ -94,7 +94,8 @@ export function primeraPersona(camino: (p: number, out: THREE.Vector3) => THREE.
       k *= sm(W.dot(ade), -0.92, -0.7);
       if (k <= 0) continue;
       girar(D, W, k);
-      if (lejos > tele) {
+      // (`tele: false`: one lens, the far world small until the way gets there)
+      if (o.tele !== false && lejos > tele) {
         tele = lejos;
         fovTele = THREE.MathUtils.clamp(THREE.MathUtils.radToDeg(2 * Math.atan((w.R * 3.2) / L)), 7, FOV);
       }
