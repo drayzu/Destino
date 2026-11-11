@@ -15,10 +15,36 @@ export const enDisco = (R: number, j: number, off: number) => {
   return V(Math.sin(th) * R, 0.03, Math.cos(th) * R);
 };
 export const ZOO = enDisco(30, 0, 0.5);
-export const CALLAN = enDisco(36, 1, 0.42);
-export const FILTRO = enDisco(42, 0, 0.62);
+// The encounters lie one after another on one way out across the disc (the way the camera comes down
+// to the first by, carried on, bending a little towards straight out), so it is crossed once, never
+// left and entered again (CAMARA.md).
+const haciaAz = (az: number) => V(Math.sin(D2R(az)), 0, Math.cos(D2R(az)));
+export const CALLAN = ZOO.clone().addScaledVector(haciaAz(11), 12);
+export const FILTRO = CALLAN.clone().addScaledVector(haciaAz(5), 10.5);
 /** The single star past the edge. */
-export const UNA = enDisco(57, 1, 0.55).add(V(0, 0.4, 0));
+export const UNA = FILTRO.clone().addScaledVector(haciaAz(-6), 13).add(V(0, 0.4, 0));
+/** How large each encounter is drawn. */
+export const R_ZOO = 0.0004;
+export const R_CALLAN = 0.006;
+export const R_FILTRO = 0.0005;
+const nivel = (v: THREE.Vector3) => v.setY(0).normalize();
+/** The way the camera comes to each encounter by (level). */
+export const A_ZOO = nivel(CALLAN.clone().sub(ZOO));
+export const A_CALLAN = nivel(CALLAN.clone().sub(ZOO));
+export const A_FILTRO = nivel(FILTRO.clone().sub(CALLAN));
+/** The living world's star: right behind it as the camera comes (a little below its way). */
+export const SOL_ZOO = A_ZOO.clone().multiplyScalar(Math.cos(D2R(7))).addScaledVector(Y, -Math.sin(D2R(7)));
+/** Where the call starts, in the cluster's units: on its near edge, off the camera's way in. */
+export const ORIGEN_LLAMADA = A_CALLAN.clone().multiplyScalar(-0.66).addScaledVector(Y.clone().cross(A_CALLAN), 0.36).addScaledVector(Y, 0.2);
+/**
+ * From the single star, where the camera ends looking at it: the star act's first picture (its
+ * `keyAt(0)`: az 82.59, el 4), whatever side of it the galaxy is on (the act ends in the black).
+ */
+export const DESDE_UNA = V(Math.cos(D2R(4)) * Math.sin(D2R(82.59)), Math.sin(D2R(4)), Math.cos(D2R(4)) * Math.cos(D2R(82.59)));
+/** Where the star act's guide comes in (its `entra`, in this act's units). */
+export const GUIA_FIN = UNA.clone().add(V(-0.0006, 0, 0));
+/** How far from the single star the act ends. */
+export const D_FIN = 0.0021;
 /** Where the camera stands round the living world when its star is right behind it. */
 export const AZ_ALBA = 238;
 /** How much the gaze goes with the spark as it flies from one encounter to the next. */

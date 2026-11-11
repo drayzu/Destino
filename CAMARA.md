@@ -1,0 +1,204 @@
+# Destino · la cámara nueva
+
+*10 de noviembre de 2026. Rama `camara-nueva` (sale de `sin-chispa`; `main` y `sin-chispa` no se tocan). Este documento manda sobre la cámara: reemplaza la parte de cámara de DIRECCION.md. Los momentos, su orden, los textos y lo que se ve en cada mundo no cambian.*
+
+**Estado:** el piloto (el sistema solar, 117,5–165,7) está hecho y es el ejemplo a copiar. La **galaxia** (268,3–343,5) también está hecha: es el ejemplo de un viaje que cruza muchas escalas (`decadas`). **Mercurio** está hecho hasta que el río entra al enjambre (165,7–~181; la órbita dentro del enjambre es de la sesión del Sol). El resto de los actos está **por hacer**, uno por sesión, según el guion de abajo. Las decisiones marcadas **«decide Diego»** no se implementan hasta que él las apruebe.
+
+## Por qué se rehace
+
+Arreglar puntos sueltos nunca funcionó porque el problema no está en un punto: cada momento tiene una cámara propia (un plano, un vuelo, otro plano) y la película las va mezclando. El resultado, medido (`node tools/direccion.mjs --traza`), es una cámara que:
+
+- **va y vuelve** (sale a un plano general, baja, y vuelve a salir al mismo plano general);
+- **bombea el lente** (abre, cierra, abre);
+- **cabecea** (mira a un lado y vuelve en uno o dos compases) y **zigzaguea** (lo mismo con el rumbo);
+- cruza tramos **vacíos**.
+
+La cámara nueva se **compone**: cada acto es **un solo viaje** con un camino propio, un lente y una mirada escrita giro por giro.
+
+## Las reglas de dirección
+
+1. **Un acto, un viaje.** Un solo camino del principio al fin del acto (`chasis/ruta.ts`). Los planos compuestos que quedan (un mapa, un título) son el punto de partida o de llegada del viaje, nunca una interrupción.
+2. **Nunca se vuelve a un lugar.** Si se sale a un plano general, se vuelve a entrar por otro lado y hacia otra cosa. Un plano general por acto; si hay dos, son dos imágenes distintas (otro lado, otra escala).
+3. **La escala tiene forma simple:** baja una vez, sube una vez (una V, o una rampa). Nada de serruchos.
+4. **Un lente.** 48° al viajar. El lente solo cambia una vez y en un sentido, y solo si es el efecto del momento (ejemplo: la vela a un quinto de la luz) o para calzar la costura con el acto vecino.
+5. **La mirada va de una cosa a la siguiente, directo.** Nunca pasa por «adelante» entre dos cosas (eso es un cabeceo). Cada giro es una clave escrita; nada atrae la mirada por estar cerca.
+6. **Un mundo se rodea una vez y en un solo sentido**, y se sale de él hacia el siguiente, que ya se ve.
+7. **Siempre hay algo en el cuadro.** Los cruces vacíos se acortan (el tiempo se le da a los mundos); en los que quedan, algo guía (el destino que crece, las órbitas tenues).
+8. **Se parte del reposo y se llega frenando** (`parte`), salvo donde el momento es un disparo (el riel de la Luna).
+9. **Las costuras son la misma imagen a los dos lados** (como ya exige CHASIS.md). Cuando un vuelo sigue en el acto siguiente, el acto siguiente lo continúa con la misma ruta y lo va soltando (así entra Mercurio).
+10. **Los largos de los actos y de los momentos no cambian** (los textos y todo lo que viene después dependen de ellos).
+11. **Pasar junto a un mundo tiene que impactar, sin frenar** (Diego, 10 nov: un planeta del mismo tamaño en el centro durante muchos compases «aburre»). El mundo crece sin parar hasta pasar muy cerca por detrás (el lado de noche, a 1,5–3 radios), con todo su borde en el cuadro mientras se está detrás (si no, queda negro); después se cae hacia el borde por donde sale el Sol y la mirada se suelta del centro hacia ese borde (la pista baja de ~0,85 a ~0,6–0,7). Nunca se pausa. Y nunca tan inmersivo como el Sol: esa escena tiene que seguir siendo la más fuerte. El ejemplo son `marteB` y `venusB` en `chasis/actos/sistema/camara.ts`.
+
+## Cómo se hace un acto (la receta)
+
+El ejemplo completo es el piloto: [chasis/actos/sistema/camara.ts](chasis/actos/sistema/camara.ts) (la ruta), [chasis/actos/sistema/index.ts](chasis/actos/sistema/index.ts) (cómo se conecta) y [chasis/actos/mercurio/index.ts](chasis/actos/mercurio/index.ts) (cómo el acto siguiente recibe el vuelo). Las hojas de antes y después están en `docs/camara-nueva/`.
+
+1. **Leer** la sección del acto en este documento y su `index.ts`. Correr `node tools/direccion.mjs --desde A --hasta B --traza` para ver sus avisos y la forma de su escala.
+2. **Hoja de antes** (30 cuadros, uno cada `PASO` compases, desde `A`):
+   ```
+   node tools/chasis.mjs "viaje.hoja('docs/camara-nueva/<acto>-antes-1.jpg', Array.from({length:30},(_,i)=>+(A+i*PASO).toFixed(2)), 6, 400)"
+   ```
+   Mirarla (herramienta Read). Las hojas son la única forma de ver la imagen.
+3. **Escribir la ruta** en `chasis/actos/<acto>/camara.ts` con `ruta(tl, {...})`:
+   - `puntos`: por dónde pasa, en las unidades del acto. Los que marcan un lugar llevan nombre. Alrededor de un mundo, un punto cada 30–40° a radio parejo. Los puntos se escriben con coordenadas de los mundos del acto (sus constantes), nunca números sueltos.
+   - `dura`: los compases entre puntos con nombre. Su suma (más `parte`/2) tiene que dar el largo que el acto ya tenía.
+   - `mundos`: los cuerpos que dan la sensación de velocidad (cerca de un mundo se va más lento).
+   - `miradas` y sus pistas: a qué se mira. Las claves van después, con `r.en('nombre')` como referencia. Patrón de un giro directo de A a B: la pista de B sube **antes** de que baje la de A (gana la pista que está más abajo en la lista).
+   - `suelos`: si vuela rasante sobre un mundo, para que «arriba» sea el de ese suelo.
+4. **Conectarla** en `index.ts`: `camara(p, ch, out)` llama a `ruta.camara(p, out)`; `guia` devuelve `ruta.lugar(p + 0.8)`. Si el acto empieza o termina en un plano compuesto (`toma`), se pasa de uno a otro con `mezclar` en no menos de 2,5 compases y **una sola vez**. Todo lo que dependía de tiempos viejos (cuándo se enciende cada cosa) se ata a `r.en(...)`.
+5. **Hoja de después**, con el mismo comando y nombre `<acto>-despues-N.jpg`. Mirarla cuadro por cuadro contra las reglas: ¿hay algo en cada cuadro?, ¿se ve a dónde se va?, ¿el mundo queda bien encuadrado al rodearlo?
+6. **Revisiones** (todas, siempre con el puerto del servidor que ya está corriendo):
+   ```
+   npx tsc --noEmit -p .
+   PUERTO=5197 node tools/guardias.mjs --desde A --hasta B
+   PUERTO=5197 node tools/destellos.mjs --desde A --hasta B
+   PUERTO=5197 node tools/direccion.mjs --desde A --hasta B --imagen
+   ```
+   Revisar también los dos actos vecinos (las costuras) y, al final, `guardias.mjs` y `direccion.mjs` sin rango.
+7. **Repetir 3–6** hasta que las cuatro pasen y la hoja se vea bien. Después, reporte a Diego con los enlaces a las hojas. Él mira en http://localhost:5197/ y aprueba.
+
+### Las guardias de dirección (`tools/direccion.mjs`)
+
+Avisa de: `vaivén`, `repetido`, `lente`, `cabeceo`, `zigzag`, `ida-vuelta` y, con `--imagen`, `vacío`. Los umbrales están arriba en el archivo.
+
+- Un aviso se **arregla**, no se calla. Lo normal es que indique un problema real del camino o de las claves de mirada.
+- Si de verdad es lo que el momento pide, se propone a Diego con la razón, y solo cuando él acepta se agrega a [tools/direccion-aceptados.json](tools/direccion-aceptados.json). Los cinco del piloto que están ahí son propuestas mías pendientes de su visto bueno.
+- No se cambian los umbrales para que algo pase.
+- `cabeceo` y `zigzag` solo miden donde la cámara vuela mirando hacia donde va; una cámara que orbita con `toma` no los dispara, pero tampoco queda revisada: hay que mirar la hoja.
+
+### Lo que no se hace
+
+- **No correr prettier** (no hay configuración; el estilo del proyecto es comillas simples y líneas largas, y reformatea todo el archivo).
+- **No arrancar otro servidor**: ya hay uno en el puerto 5197. Las herramientas usan 5213 si no se les dice `PUERTO=5197`.
+- **No cambiar largos** de actos ni de momentos, ni textos, ni el orden.
+- **No tocar el motor** (`chasis/pelicula.ts`, `chasis/toma.ts`, `chasis/ruta.ts`) en la misma sesión que un acto. Si a `ruta.ts` le falta algo, se anota y se le pregunta a Diego. (En la sesión de la galaxia, Fable le agregó `decadas`, `tope` y `escala`, y arregló el giro de la mirada hacia algo justo debajo o detrás; se comprobó que el sistema solar no cambió.)
+- **No hacer commits** si Diego no lo pide; nunca en `main` ni `sin-chispa`. Los commits no llevan firmas de Claude.
+- **No arreglar con parches**: si un tramo no funciona, se redibuja el camino de ese tramo; no se agregan claves para corregir encima.
+- **Un acto por sesión.** Terminar, revisar y reportar antes de empezar otro.
+- Falso positivo conocido: `destellos` marca **174,40** (el cruce de la malla de Mercurio; Diego lo miró y está bien), un cambio menor en 117,55, y **272,5–272,65** (la sonda toca la primera estrella de la burbuja y estalla en copias: es el momento).
+
+## El guion de cámara, acto por acto
+
+Para cada acto: **hoy** (lo que mide la guardia), **el viaje** (cómo va la cámara nueva) y **entrega** (cómo pasa al siguiente). Los números de momento son los de DIRECCION.md. El orden de trabajo propuesto está al final.
+
+### Mente (0–12) · momentos 1–2
+
+- **Hoy:** el vuelo por los axones cambia de rumbo y vuelve (zigzag de 44° en 5,8): son los movimientos cortos y rápidos que Diego vio en 6,1. El camino pasa por cada neurona y por eso dobla en cada una.
+- **El viaje:** quieto frente al punto (0–4). Después, una sola curva amplia por dentro de la red: pasa **cerca** de las neuronas que se encienden, no **por** cada una; ningún cambio de rumbo de más de 25° en menos de 4 compases. Las neuronas se encienden cuando el camino pasa a su lado. Sale de la red acelerando, se da vuelta una vez (un giro largo, de 3 compases o más) y la ve entera, alejándose.
+- **Entrega:** por semejanza, como hoy (la red es un punto: el Sol en la galaxia).
+
+### Apertura (12–52,6) · momentos 3–10
+
+- **Hoy:** la galaxia entera de lejos dos veces: en 21–29 (el título) y otra vez en 44–49 (el silencio), con una bajada a los planetas entre medio (vaivén de 3,9 décadas). Es la redundancia que Diego señaló en 23 y 48.
+- **El viaje:** una salida y una entrada.
+  - 3–4: montado en el frente de radio, mirando afuera; se da vuelta una vez y retrocede sin parar hasta la galaxia entera.
+  - 5: **el único plano general de la galaxia**, con el título.
+  - 6–7: baja al disco y vuela entre los sistemas planetarios (lo que ya gusta).
+  - 8: frena y **sube solo hasta la vecindad** (escala cerca de 0, no la galaxia entera): la gota verde agua junto al Sol frente al mar de estrellas, el disco como horizonte.
+  - 9: **se queda dentro del disco**, bajo sobre él: la ola verde agua cruza el horizonte, pasa por encima y se apaga. La galaxia se ve como una banda, de canto, no desde arriba.
+  - 10: la estrella amarilla ya está adelante; se zambulle en ella.
+- **Decidido (Diego, 10 nov: «opción a de silencio está bien»):** el momento 9 cambia de imagen: la ola se ve **desde dentro del disco**, con la galaxia de canto como horizonte. El título (5) conserva la galaxia vista desde arriba, que queda como el único plano desde arriba del acto.
+- **Cómo hacerlo:** es un viaje que cruza muchas escalas (del frente de radio a la galaxia entera y de vuelta a la vecindad): usar `decadas: true` como la galaxia (ver su sección).
+- **Entrega:** por la luz, como hoy.
+
+### Despierta (52,6–74) · momentos 11–14
+
+- **Hoy:** está bien hasta el cerebro. En la salida (70–74) la cámara va y vuelve (71,1) y cabecea 45° en un compás (73,5) antes de llegar a la Tierra.
+- **El viaje:** 11–13 como están. 14: sale del cerebro **hacia atrás una sola vez**; la red se vuelve la Tierra de noche; sin detenerse sigue bajando en la misma curva hacia el horizonte de Londres. La bajada continúa en el acto de la Tierra: es el mismo descenso.
+- **Entrega:** por un mundo (la Tierra), con el vuelo en marcha: la Tierra lo continúa como Mercurio continúa al sistema.
+
+### Tierra (74–117,5) · momentos 15–21
+
+- **Hoy:** el yoyó que Diego vio cerca de 70–90: Tierra entera (71), rasante (73–82), centro de datos (84), rasante (86–96), Tierra entera otra vez (98). El lente hace 50→40→54→40→56→34. La mirada gira 73° y vuelve (79,4).
+- **El viaje:** una V. Baja una vez, sube una vez.
+  - 15: del horizonte al mar, por el cable, sale en Bombay.
+  - 16: sin subir, entra al centro de datos y lo recorre.
+  - 17–18: sale del centro de datos **hacia adelante** y vuela bajo sobre las luces; la pausa (*Hoy*) es ahí, rasante, sin alejarse.
+  - 19–20: empieza a subir y **no vuelve a bajar**: mientras sube, la cara de día y la cortina de infrarrojo.
+  - 21: sigue subiendo junto al cable hasta el anillo.
+  - Un lente (48°); solo al final cierra una vez hacia el lente con que empieza el sistema solar.
+- **Entrega:** por un mundo (la Tierra con su anillo), como hoy.
+
+### Sistema solar (117,5–165,7) · momentos 22–25 · **hecho (piloto)**
+
+- **El viaje:** de la Tierra al mapa; desde el mapa se zambulle hacia la Tierra, la rodea por el lado del atardecer con la Luna adelante; baja al riel de la Luna y sale disparado hacia Marte; una vuelta a Marte por detrás, muy cerca (el Sol se esconde y sale por el borde; los espejos); cruza a Venus y lo rodea por el lado de noche en el otro sentido, pegado a él, hasta que el Sol sale junto al parasol (regla 11); sigue hacia Mercurio.
+- **Entrega:** el vuelo sigue en Mercurio (la misma imagen).
+- **Pendiente menor:** en 138–140 y 163–165 el destino es todavía un punto chico; si Diego lo nota, se acorta un poco más el cruce.
+
+### Mercurio (165,7–197,1) · momentos 26–29 · **hecho hasta el enjambre**
+
+- **Antes:** recibía bien el vuelo, pero después usaba la cámara vieja: cabeceo de 44° y zigzag de 48° en 170–171, cabeceo de 41° en 179; lente 48→52→45→54; en el riel el suelo quedaba de lado (una «V» de luz), y en 174–178 la imagen se quedaba quieta (el Sol chico a la izquierda, el brillo del río a la derecha). Hojas: `docs/camara-nueva/mercurio-antes-1.jpg` (165,7–180,2) y `mercurio-antes-2.jpg` (el enjambre, 180,7–196,7).
+- **El viaje (hecho, 11 nov):** una ruta ([camara.ts](chasis/actos/mercurio/camara.ts), `travesia()`), lente 48 todo el tramo:
+  - toma el vuelo del sistema solar 2 compases antes del corte (sus puntos salen de la ruta del sistema, `llega.ruta.lugar`) y lo va soltando como antes (0,4–3,4);
+  - Mercurio a media luz crece sin parar; entra por su costado y lo **rodea una vez, en el sentido del riel**, mientras baja (`enMerc`: los ángulos son los del riel); se inclina en la vuelta y su suelo pasa a ser «abajo» (`sM`: el riel va por el ecuador, así que el horizonte gira 90° al aterrizar, en 2,3 compases);
+  - por el riel con el horizonte derecho (`acelera`), lo dispara; al salir del riel el horizonte vuelve despacio (3,3 compases) y el Sol entra;
+  - baja por dentro del río de roca y la mirada va girando sin pausa hacia el Sol, que crece hasta llenar el cuadro;
+  - entra al enjambre **por el mismo camino que la órbita**: sus últimos puntos son la posición de la cámara de la órbita (`orbita(P_ORB + …)`, con `P_ORB` = pared + 4), y se mezcla con ella una sola vez en 180,3–182,8.
+- **La mirada:** Mercurio mientras llega; cuando el camino empieza a rodearlo, adelante (al borde y al riel). Mirar su centro mientras se lo rodea hacía girar la mirada 33° y volver (cabeceo).
+- **Lo que no se tocó:** la órbita dentro del enjambre y la salida (180–197,1) siguen como estaban: son de la sesión del Sol (abajo). Si esa sesión cambia la órbita, la ruta de Mercurio la sigue sola (sus últimos puntos se leen de la órbita); revisar igual la mezcla de 180,3–182,8. Los tiempos de los momentos siguen saliendo del vuelo viejo (`vueloInterior`: `T_M0`, `T_RIO`); la cámara ya no lo usa.
+- **Revisado:** `tsc`, `guardias`, `destellos` y `direccion --imagen` en 160–200 sin avisos; `guardias` y `direccion` de toda la obra sin avisos nuevos. Hojas: `mercurio-despues-1.jpg` (165,7–180,2) y `mercurio-despues-2.jpg` (la entrada al enjambre, 179,2–183,6).
+- **Pendiente, si Diego lo nota:** 165,7–167,7 Mercurio todavía es chico (es la velocidad que trae el sistema solar en la costura). `primera.ts` tiene la opción `tele` que solo usaba Mercurio y ya no usa nadie: se puede quitar en una sesión de motor.
+- **Entrega:** por un mundo (el Sol), como hoy.
+
+### Sol (197,1–217,7) · momentos 30–32
+
+- **Hoy:** sin avisos. Orbita con `toma`.
+- **El viaje:** se deja. Solo mirar su hoja y comprobar que la órbita va en un solo sentido y no repite encuadre.
+- **Pedido de Diego (10 nov):** la escena del Sol (la órbita dentro del enjambre desde ~176 en Mercurio, y este acto) es de las más importantes de la obra y hay que mejorarla: hoy el Sol queda muy escondido a la izquierda del cuadro. Tiene que ser el momento más inmersivo de todo el sistema solar, con el Sol bien presente. No resolverlo de pasada: es una sesión propia, con Diego mirando.
+
+### Vela (217,7–268,3) · momentos 33–37
+
+- **Hoy:** el lente hace 34→60→46→65→50→34→40; cabeceo de 55° y zigzag de 61° en 221–222; en 247 vuelve al mismo plano general del principio (repetido).
+- **El viaje:** entra al haz y viaja en él hasta la vela; detrás de la vela a un quinto de la luz (aquí el lente abre **una vez**, es el efecto, y vuelve a 48° una vez); el eco lento; Alfa Centauri y la vela que se abre. La nave-mundo **llega a donde estamos**: no se sale al plano general para ir a buscarla. Se recorren sus ruedas, la pausa entre sus luces, y recién entonces el único alejamiento: la nave es un punto en la galaxia.
+- **Entrega:** por un mundo (la galaxia).
+
+### Galaxia (268,3–343,5) · momentos 38–44 · **hecho**
+
+- **Antes:** entre cada encuentro la cámara salía y volvía a entrar (escala −2,8 → +0,4 → −2,4 → +0,3 → −2,8); cabeceos de hasta 79°; el plano general de 334 repetía el de 296. Hojas: `docs/camara-nueva/galaxia-antes-1..3.jpg`.
+- **El viaje (hecho):** la burbuja y Tipo III quedan como estaban (el plano compuesto, hasta 294,7: `TOMA_GALAXIA` en [camara.ts](chasis/actos/galaxia/camara.ts)). Desde ahí, **un solo vuelo** (`travesia()`), mezclado una vez en 2,8 compases:
+  - se zambulle desde la galaxia vista desde arriba hasta el lado de noche del mundo vivo, con su estrella justo detrás: un disco oscuro con su aire que crece sin parar; pasa por encima y la estrella sale por el borde (el amanecer), entre la red de sondas;
+  - sigue, nivelado, hacia el cúmulo, lo atraviesa mientras la llamada lo barre y sus estrellas se apagan alrededor;
+  - entra por la cáscara rota del enjambre muerto, pasa junto a la estrella roja entre los restos y sale;
+  - sigue hacia afuera: las estrellas del disco se ralean y se acaban; negro, y una sola estrella adelante. Nunca mira atrás a la galaxia.
+  - Lente 40 → 44 una vez (44 es el del primer cuadro del acto de la estrella).
+- **Los encuentros se movieron** ([mundo.ts](chasis/actos/galaxia/mundo.ts)): ahora están uno detrás de otro en un mismo camino que cruza el disco (`CALLAN`, `FILTRO` y `UNA` a partir de `ZOO`), para que el cruce sea uno solo. Lo que se enciende y se apaga (`zoo`, `callan`, `llama`, `filtro`, `una`) va atado a los tiempos de la ruta (`T.zooA`…), no a los momentos.
+- **La costura con la estrella:** el acto de la estrella empieza mirando la estrella desde az 82,59°, el 4° y a 0,0021 unidades. La galaxia termina exactamente ahí (`DESDE_UNA`, `D_FIN`), y la guía llega al punto que ese acto espera (`GUIA_FIN`). La vuelta alrededor de la estrella que eso exige (~90°) se reparte **pareja en el tiempo** a lo largo de toda la salida, como un plano en arco (332–340,5, máx. ~18°/compás), con la estrella siempre en el centro: la ruta se arma dos veces, la primera para medir cuándo pasa por cada distancia. Dos intentos que **no** sirvieron: hacerla pegada a la estrella (2 compases, 45°/compás: Diego vio temblores en 336–340) y repartirla por distancia (se amontonaba donde el camino va más rápido). Además: la salida del Filtro es breve (`salF`), porque cerca del enjambre no se puede rodear una estrella que está a 13 unidades; el arco entra y sale con curva suave (si empieza de golpe, el camino se quiebra y la mirada da saltitos cada 0,15 compás, el paso con que se promedia); y las estrellas sueltas se apagan a menos de 5 unidades de ella. El zigzag de 333,4 que marca `direccion` es esa espiral (el rumbo se abre y vuelve mientras la mirada sigue en la estrella). Si se mueve `UNA` o se cambia ese primer cuadro, hay que cambiar los dos lados.
+- **Lo que se aprendió (para Apertura, Vela y Cosmos, que también cruzan escalas):**
+  - Con `decadas: true` la rapidez va en proporción a la distancia al mundo más cercano: cada década de acercamiento dura lo mismo. Los puntos se ponen en pasos geométricos (×3) de distancia hacia cada mundo y al salir de él.
+  - `tope` limita esa rapidez lejos de todo (aquí 10 unidades): sin él, la bajada desde la galaxia entera pasaba en un instante y después se arrastraba.
+  - Un mundo que queda justo debajo o justo detrás hacía girar la mirada de un cuadro a otro (no sabía si girar por la izquierda o por la derecha). `ruta.ts` ahora gira directo hacia él en esos casos; si alguna vez la mirada tiembla, mirar eso primero (`guardias` lo marca como «giro muy rápido» con valores de cientos o miles).
+  - Pasando por encima de un mundo, la pista de mirada baja menos que en una pasada de lado (0,72 → 0,5 en vez de 0,85 → 0,6): si no, mira en vertical y el borde con el amanecer queda fuera del cuadro.
+  - Para medir la ruta con precisión sin hojas, se puede importar el módulo en la página: `node tools/chasis.mjs "(async()=>{const m=await import('/chasis/actos/galaxia/camara.ts'); ...})()"`.
+- **Avisos que quedan** (`direccion.mjs`), propuestos a Diego como parte del momento, **no** agregados a los aceptados hasta que él diga: zigzag 27° en 302,5 y cabeceo 32° en 303,8 (la pasada por encima del mundo vivo), cabeceo 31° en 327,3 (la pasada junto a la estrella roja) y zigzag 46° en 333,4 (el arco final). Los de 270–274 son del paseo de la burbuja, que no se rehízo.
+- **Pendiente, si Diego lo nota:** los últimos ~5 compases (338–343) son una estrella quieta en lo negro (es *el silencio*, pero se siente como una pausa); y la cáscara del enjambre se ve como un disco rojo plano en 325–326.
+- **Entrega:** por un mundo (la estrella).
+
+### Estrella (343,5–370,9) · momentos 45–48
+
+- **Hoy:** un zigzag menor (349,5).
+- **El viaje:** hacia adentro en línea: atraviesa las cáscaras una por una sin desviarse, se queda entre dos, y la pausa en la red. Solo redibujar el tramo de 348–351.
+- **Entrega:** por semejanza.
+
+### Cosmos (370,9–410,9) · momentos 49–53
+
+- **Hoy:** en *La prisa* la cámara va 3,2 veces su distancia y vuelve (380,2); zigzag de 58° (389,8); cabeceos en 381,7 y 397,5.
+- **El viaje:** sale disparado y **sigue siempre adelante**. En *La prisa* la cámara no retrocede: la galaxia de destino se aleja y enrojece sola mientras seguimos yendo. Las burbujas que chocan se ven al pasar. En Tipo IV, un vuelo largo entre las galaxias de la red. La isla se vacía alrededor.
+- **Entrega:** por un mundo (el punto dorado).
+
+### Final (410,9–449,1) · momentos 54–59
+
+- **Hoy:** el lente hace 40→31→58→45→52; cabeceos en 422,9, 435,7 y 442,1 (69°).
+- **El viaje:** rasante sobre el disco del agujero negro; se queda junto a la última mente (quieto de verdad); en lo negro, el punto blanco crece y se entra en él; la luz se junta en una red; se baja a un rincón; queda el punto, centrado. Un lente todo el acto. Los tres últimos momentos son un solo acercamiento lento, sin giros.
+- **Entrega:** el último cuadro es el primero de Infinito: no se toca.
+
+## Orden de trabajo propuesto
+
+1. ~~**Mercurio**~~ (hecho hasta el enjambre; la órbita queda para la sesión del Sol).
+2. **Tierra**, con el final de **Despierta** (70–74).
+3. **Apertura** (Diego ya decidió el momento 9: opción A).
+4. **Mente**.
+5. ~~**Galaxia**~~ (hecho por Fable).
+6. **Vela**.
+7. **Final**, **Cosmos**, **Estrella**; **Sol** solo se mira.
+
+Tres revisiones de Diego, como en DIRECCION.md: después de 0–117,5, después de 117,5–268,3 y al final.

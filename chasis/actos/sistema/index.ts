@@ -5,17 +5,15 @@ import { gauss } from '../../../estudios/motor/math';
 import { luna as lunaH, marte as marteH, mercurio as mercurioH, sol as solH, tierra as tierraH, venus as venusH } from '../../../src/horizontes';
 import { HORIZONTE, TEAL, caraHacia, potencia, anioEn } from '../../../estudios/remake';
 import { angulos, toma } from '../../../estudios/rig';
-import type { Camino } from '../../../estudios/chispa';
 import { CARA, SOL as SOL_TIERRA } from '../tierra';
-import { CONTRATO, mezclar, toma as plano } from '../../toma';
-import { primeraPersona } from '../../primera';
-import { COLOR, E, LUNA, M, MA, N_LUNA, RE, RL, RM, RMA, RV, SOL_V, U_LUNA, VE, enOrbita, enRielLuna } from '../../../estudios/interior';
-import { DIR7, suelo, vueloInterior } from '../../../estudios/vuelo';
+import { mezclar, toma as plano } from '../../toma';
+import { COLOR, E, LUNA, M, MA, N_LUNA, RE, RM, RMA, RV, SOL_V, U_LUNA, VE, enOrbita, enRielLuna } from '../../../estudios/interior';
+import { DIR7 } from '../../../estudios/vuelo';
 import { enfocarMarcas, marcas, nombres, orbitas, type Nombre } from '../../../estudios/revelar';
 import type { Cuenta, Rotulo } from '../../../estudios/placa';
-import type { Acto, EscenaChasis, FrameActo } from '../../tipos';
+import type { Acto, EscenaChasis, FrameActo, PlanoCamara } from '../../tipos';
 import { V, Y, marteDatos, marteLuz, venusDatos, parasolMalla, luzVenusDatos, cinturonDatos } from './mundo';
-import { VUELO_SISTEMA } from './camara';
+import { DESDE, MAPA, travesia as travesiaSistema } from './camara';
 
 export const sistema: EscenaChasis = {
   id: 'sistema',
@@ -248,62 +246,36 @@ export const sistema: EscenaChasis = {
       tl.wait(-off);
     };
     const Cn = (v: THREE.Vector3) => ({ cx: v.x, cy: v.y, cz: v.z });
-    const rel = (centro: THREE.Vector3, pos: THREE.Vector3) => {
-      const a = angulos(pos.clone().sub(centro));
-      return { az: a.az, el: a.el, ld: Math.log10(pos.distanceTo(centro)) };
-    };
     // Where scene 7 leaves the camera: high over the Earth, the ring open (the same turn as there).
     const fin7 = angulos(DIR7);
-    // The map: everything in one frame (centred between the Sun and Mars).
-    const CMAPA = V(20, 0, -14);
     const cerca = (az: number, ref: number) => az + 360 * Math.round((ref - az) / 360);
 
-    // The spark's flight through the inner system (vuelo.ts), the same one Mercury's act goes on with:
-    // it waits on the Earth while the camera shows where it will go, then it never stops. Its clock is
-    // the act's from T0 on.
-    const vuelo = vueloInterior();
+    // The flight (camara.ts): from the map on, one way through the inner system, first person; Mercury's
+    // act goes on with it.
+    const { ruta, t: T } = travesiaSistema();
     const T0 = 12.6;
-    const caminoCh: Camino = (sv, out) => vuelo.camino(sv - T0, out);
-    const seguir = (p: number, l: THREE.Vector3, m: THREE.Vector3) => {
-      const T = vuelo.seguir(p - T0, l, m);
-      suelo(l);
-      return T;
-    };
-    const T_RIEL0 = T0 + vuelo.tauDe('riel0');
-    const T_MARTE = T0 + vuelo.tauDe('marte');
-    const T_MARTE2 = T0 + vuelo.tauDe('marte2');
-    const T_VENUS = T0 + vuelo.tauDe('venus');
-    const T_CORTE = T0 + vuelo.tauDe('corte');
+    const T_RIEL0 = T.riel0;
+    const T_RIEL1 = T.riel1;
+    const T_MARTE = T.marte;
+    const T_MARTE2 = T.marte2;
+    const T_VENUS = T.venus;
+    const T_CORTE = T.corte;
     const L_MARTE = T_MARTE - 2.6;
     const L_VENUS = T_VENUS - 2.6;
 
     // First, where we are and where we will go: out from the Earth decade after decade until the
-    // inner system is one frame, the worlds named a moment; then down again onto the spark, which
-    // leaves.
-    tl.set({ ...Cn(E), ox: 0, oy: 0, oz: 0, az: fin7.az, el: fin7.el, ld: Math.log10(23 * RE), yaw: 90, pitch: -90, roll: 0, fov: 34, mx: 0, my: 0, mw: 0, lw: 0, on: 0, mar: 0, todo: 0, ven: 0, sombra: 0, anillo: 1, hl: 0, mapa: 0, nombres: 0, aire: 0, velR: 0 });
+    // inner system is one frame, the worlds named a moment. Then into it: the flight leaves from
+    // there (never back to where it was).
+    tl.set({ ...Cn(E), ox: 0, oy: 0, oz: 0, az: fin7.az, el: fin7.el, ld: Math.log10(23 * RE), yaw: 90, pitch: -90, roll: 0, fov: 34, mx: 0, my: 0, lw: 0, on: 0, mar: 0, todo: 0, ven: 0, sombra: 0, anillo: 1, hl: 0, mapa: 0, nombres: 0, aire: 0, velR: 0 });
     tl.label('mapa').caption(T0 - 0.8, 'El sistema solar', 'Con la Tierra ya no alcanza: lo que sigue está alrededor. La Luna, Marte, Venus, Mercurio y, al centro, el Sol.');
-    const azR = cerca(-30, fin7.az);
-    luego(0.3, 4.6, { ld: Math.log10(105), el: 50, az: azR, fov: 36 });
+    luego(0.3, 4.6, { ld: MAPA.ld, el: MAPA.el, az: cerca(MAPA.az, fin7.az), fov: MAPA.fov });
     luego(0.9, 1.4, { velR: 0.3 });
     luego(2.3, 1.6, { velR: 0 });
-    luego(1.0, 3.4, { ...Cn(CMAPA) });
+    luego(1.0, 3.4, { ...Cn(MAPA.c) });
     luego(2.2, 2.0, { mapa: 1, todo: 1 });
     luego(3.6, 1.4, { nombres: 1 });
-    luego(7.4, 1.0, { nombres: 0 });
-    luego(7.8, 1.4, { mapa: 0, todo: 0 });
-    // (down onto the chase as the spark is about to leave: the rig ends just where the chase is)
-    const lug0 = V();
-    const mir0 = V();
-    seguir(T0, lug0, mir0);
-    const a0 = rel(mir0, lug0);
-    luego(8.2, 4.4, { ...Cn(mir0), ld: a0.ld, el: a0.el, az: cerca(a0.az, azR), fov: 44 });
-    luego(8.8, 1.2, { velR: 0.22 });
-    luego(10.0, 1.4, { velR: 0 });
-    // (the gaze onto the spark as the camera comes down, not after: the spark waiting on the Earth
-    // slid out of the frame as the camera came down on the chase's own point)
-    luego(9.2, 2.6, { lw: 1 });
-    luego(10.9, 1.7, { mw: 1 });
-    // (the spark comes on once the Earth's scene has handed over: it was out there, CHASIS.md)
+    luego(DESDE - 1.0, 1.0, { nombres: 0 });
+    luego(DESDE + 0.8, 1.6, { mapa: 0, todo: 0 });
     luego(1.6, 1.4, { on: 1 });
     tl.keyAt(T_RIEL0 - 3.0, { hl: 0 });
     tl.keyAt(T_RIEL0 - 1.4, { hl: 1 });
@@ -321,43 +293,15 @@ export const sistema: EscenaChasis = {
     tl.label('venus').caption(T_CORTE - L_VENUS - 0.3, 'Venus, a la sombra', 'Venus es un horno, pero en lo alto de sus nubes el aire es templado: ahí pueden flotar ciudades.');
     // (the act ends in mid air, on the way to Mercury: its act goes on with the same flight)
     tl.wait(T_CORTE - L_VENUS);
-    // The flight (chasis/toma.ts): round the spark as the old chase framed it, written every 1.2
-    // beats (its jitter averaged out): the worlds it passes leaning into the frame, the spark off the
-    // middle as it was; at the end, onto the contract for Mercury's act.
-    tl.keyAt(T0 - 1.0, { mx: 0, my: 0 }).keyAt(T0, { mx: 4.3, my: 3.2 });
-    const az0 = tl.get('az', T0);
-    const vuelta = 360 * Math.round((az0 + 94.4) / 360);
-    for (const [p, az, el, ld, mx, my] of VUELO_SISTEMA) tl.keyAt(p, { az: az + vuelta, el, ld, mx, my });
-    tl.keyAt(tl.length, { az: 170.5 + vuelta + 360 * Math.round((179.2 - 170.5) / 360), el: 21.1, ld: 0.67, ...CONTRATO });
 
-    // First person (DIRECCION.md: you are the one who travels): from just after leaving the Earth to just
-    // before the act hands over, the camera flies the way itself, looking ahead along it, its gaze
-    // drawn to each world as it comes up in front: down onto the Moon's rail and along it, out to Mars
-    // and once round it, across to Venus and round behind it over its city. Out of the written shot
-    // and back into it at the ends (the seam to Mercury keeps its picture).
-    const T_RIEL1 = T0 + vuelo.tauDe('riel1');
-    const T_VENUS2 = T0 + vuelo.tauDe('venus2');
-    const enPrimera = primeraPersona(caminoCh, [
-      { c: E, R: RE, cerca: 0.42 },
-      { c: LUNA, R: RL, cerca: 0.42 },
-      { c: MA, R: RMA, cerca: 0.8, destino: [T_RIEL1, T_MARTE2], visita: [T_MARTE - 2.2, T_MARTE2 - 0.4] },
-      { c: VE, R: RV, cerca: 0.8, destino: [T_MARTE2 + 0.6, T_VENUS2 - 1.0], visita: [T_VENUS - 2.2, T_VENUS2 - 0.4] },
-      // (and off Venus, Mercury ahead, growing, where the next act goes on)
-      { c: M, R: RM, destino: [T_VENUS2 - 1.8, T_CORTE + 2], aLado: true },
-    ]);
     /** In the long crossings, the orbits faintly, so the way out has a map. */
     const travesia = (p: number) =>
       Math.max(
         THREE.MathUtils.smoothstep(p, T_RIEL1 + 0.4, T_RIEL1 + 1.4) * (1 - THREE.MathUtils.smoothstep(p, T_MARTE - 2.2, T_MARTE - 1.2)),
         THREE.MathUtils.smoothstep(p, T_MARTE2 + 0.6, T_MARTE2 + 1.6) * (1 - THREE.MathUtils.smoothstep(p, T_VENUS - 2.4, T_VENUS - 1.4)),
       );
-    const F0 = T0 + 0.3;
-    const F1 = T0 + 2.0;
-    const F2 = T_CORTE - 2.4;
-    const F3 = T_CORTE - 0.3;
+    const enRuta: PlanoCamara = { pos: V(), quat: new THREE.Quaternion(), fov: 40, dist: 1, lw: 0 };
 
-    const lugar = V();
-    const mira = V();
     const inv = new THREE.Quaternion();
     return {
       id: 'sistema',
@@ -371,19 +315,22 @@ export const sistema: EscenaChasis = {
       presencias: ['mar', 'todo', 'ven', 'sombra', 'hl', 'mapa', 'nombres', 'aire', 'on'],
       entrada: { pos: E.clone(), escala: RE },
       salida: { pos: M.clone(), escala: RM },
+      // (where the viewer is headed: the flight's own way, a little ahead)
       guia(p, out) {
-        caminoCh(p, out);
+        ruta.lugar(p + 0.8, out);
         return true;
       },
       camara(p, ch, out) {
-        plano(tl, p, ch, out);
-        const w = THREE.MathUtils.smootherstep(p, F0, F1) * (1 - THREE.MathUtils.smootherstep(p, F2, F3));
-        if (w > 0) mezclar(out, enPrimera(p), w, out);
+        // (the map, then the flight that leaves from it: its gaze turns from the map to its way as it sets off)
+        if (p <= DESDE) return void plano(tl, p, ch, out);
+        const w = THREE.MathUtils.smootherstep(p, DESDE, DESDE + 2.8);
+        ruta.camara(p, w < 1 ? enRuta : out);
+        if (w < 1) mezclar(plano(tl, p, ch, out), enRuta, w, out);
       },
       escalera: false,
       efectos(p) {
-        // (a little speed blur in the open, where the spark goes fastest)
-        const rap = p > T0 ? vuelo.velEn(p - T0, V()).length() : 0;
+        // (a little speed blur in the open, where it goes fastest)
+        const rap = p > DESDE ? ruta.rapidez(p) : 0;
         return { vel: Math.max(0.14 * THREE.MathUtils.smoothstep(rap, 4, 12), tl.get('velR', p)) };
       },
       cuenta(p) {

@@ -3,17 +3,17 @@ import { EASE, Timeline } from '../../../estudios/timeline';
 import { DECADAS, LOG0, crearBurbuja, frente } from '../../../estudios/burbuja';
 import { enfocar, materia, materiaBuilder, type Nube } from '../../../estudios/motor/materia';
 import { TEAL, potencia, anioEn } from '../../../estudios/remake';
-import { angulos, toma, type Toma } from '../../../estudios/rig';
+import { toma, type Toma } from '../../../estudios/rig';
 import { tierra as tierraH } from '../../../src/horizontes';
 import { montar, type Camino } from '../../../estudios/chispa';
 import { S, galaxiaBrillo, galaxiaDatos, polvoDatos } from '../apertura';
 import { cuantas, enfocarMarcas, marcas, nombres, type Nombre } from '../../../estudios/revelar';
 import type { Cuenta, Rotulo } from '../../../estudios/placa';
-import { escribir, toma as plano } from '../../toma';
-import type { Acto, EscenaChasis, FrameActo } from '../../tipos';
+import { escribir, mezclar, toma as plano } from '../../toma';
+import type { Acto, EscenaChasis, FrameActo, PlanoCamara } from '../../tipos';
 import { COPIAS_MOVE, SALTOS_MOVE, SALTOS_POST, TOCADAS_MOVE, copiasDatos, curva, escombros, ramaBurbuja, saltosDatos, tocadasDatos } from '../../../estudios/momentos-galaxia';
-import { V, Y, D2R, G, Q, ZOO, CALLAN, FILTRO, UNA, AZ_ALBA, MUNDO_VIVO, vigiasDatos, callanDatos, llamadaDatos, rojaDatos, muertosDatos } from './mundo';
-import { TOMA_GALAXIA } from './camara';
+import { V, Y, G, Q, ZOO, CALLAN, FILTRO, UNA, R_ZOO, R_CALLAN, R_FILTRO, SOL_ZOO, ORIGEN_LLAMADA, D_FIN, GUIA_FIN, MUNDO_VIVO, vigiasDatos, callanDatos, llamadaDatos, rojaDatos, muertosDatos } from './mundo';
+import { DESDE, TOMA_GALAXIA, travesia } from './camara';
 
 /**
  * Scenes 16–17 of ESCALETA.md, «La burbuja» and «¿Dónde están?» (GUION.md, moments 36–42). The same
@@ -24,7 +24,8 @@ import { TOMA_GALAXIA } from './camara';
  * as a galaxy that used all its light would look. None we have looked at does. Three encounters,
  * close: a blue living world that the front surrounds without touching (the zoo); stars that go out
  * as you look at them (the ones who keep quiet); a dead swarm adrift round a cold star (the Great
- * Filter). The edge of the galaxy, the dark, and a single star.
+ * Filter). The edge of the galaxy, the dark, and a single star. From the galaxy seen whole to that
+ * star the camera is one flight (camara.ts).
  *
  * The encounters are drawn far larger than they are (a world a few light-months across), each in a
  * group of its own so its small coordinates stay exact.
@@ -121,11 +122,12 @@ export const galaxia: EscenaChasis = {
       }
       const n = add(
         materia(b.data(), {
-          pre: `uniform float uOn;`,
-          // (a few bright ones, a little larger)
-          move: `em *= uOn; sz *= 1.0 + aKind;`,
+          pre: `uniform float uOn, uLejos;`,
+          // (a few bright ones, a little larger; and only those about as far from the encounter as the
+          // camera is: from afar its inner ones piled up into a white ball where there is none)
+          move: `em *= uOn * smoothstep(0.04, 0.3, length(p) / uLejos); sz *= 1.0 + aKind;`,
           post: CERCA_LENTE,
-          uniforms: { uOn: { value: 0 } },
+          uniforms: { uOn: { value: 0 }, uLejos: { value: 1 } },
         }),
         root,
         3,
@@ -144,13 +146,11 @@ export const galaxia: EscenaChasis = {
     };
     // The living world: its own lands, the light of its star, turning; and the probes round it, kept away.
     const base = `${import.meta.env.BASE_URL}texturas/`;
-    const R_ZOO = 0.0004;
     const zooG = grupo(ZOO, R_ZOO);
     const vivo = tierraH(base, { giro: 0.03, mar: false, puntos: 300000, superficie: { glsl: MUNDO_VIVO } });
     zooG.add(vivo.group);
-    // Its star right behind it as the camera comes in on its night side: as the camera turns round
-    // it the star rises over its limb, a dawn on a living world.
-    const SOL_ZOO = V(Math.cos(D2R(-7)) * Math.sin(D2R(AZ_ALBA + 180)), Math.sin(D2R(-7)), Math.cos(D2R(-7)) * Math.cos(D2R(AZ_ALBA + 180)));
+    // Its star right behind it as the camera comes in on its night side: as the camera goes over it
+    // the star rises over its limb, a dawn on a living world.
     const solZoo = add(punto(new THREE.Color(1.0, 0.92, 0.78), 2.6), root, 5);
     solZoo.points.position.copy(ZOO).addScaledVector(SOL_ZOO, R_ZOO * 90);
     const vigias = add(
@@ -168,12 +168,10 @@ export const galaxia: EscenaChasis = {
     );
     vigias.u.uFuente.value = 0.6;
 
-    // The cluster that keeps quiet: the spark calls from its edge, and the call sweeps through it; every
+    // The cluster that keeps quiet: a call from its edge, where the camera comes in, sweeps through it; every
     // star it passes flickers and goes out, a few a little later than the rest, until the whole ball is
     // a dark ghost of embers where a crowd of lights was.
-    const R_CALLAN = 0.006;
     const callanG = grupo(CALLAN, R_CALLAN);
-    const ORIGEN_LLAMADA = V(Math.cos(D2R(14)) * Math.sin(D2R(296)), Math.sin(D2R(14)), Math.cos(D2R(14)) * Math.cos(D2R(296))).multiplyScalar(0.78);
     /** How far the call has gone at its end (its units: the cluster is ~1.2 across its halo). */
     const LLAMA_R = 2.4;
     const callan = add(
@@ -211,7 +209,6 @@ export const galaxia: EscenaChasis = {
     llamada.u.uFuente.value = 0.6;
 
     // The dead swarm round its red star.
-    const R_FILTRO = 0.0005;
     const filtroG = grupo(FILTRO, R_FILTRO);
     const roja = add(materia(rojaDatos(), { pre: `uniform float uOn;`, move: `em *= uOn;`, uniforms: { uOn: { value: 0 } } }), filtroG, 3);
     roja.u.uFuente.value = 0.5;
@@ -262,8 +259,7 @@ export const galaxia: EscenaChasis = {
     };
     const Cn = (v: THREE.Vector3) => ({ cx: v.x, cy: v.y, cz: v.z });
     const D0 = 0.0006;
-    // The spark's way (GUION.md v2, 39–45): copied from star to star outward from the ship (ch 0..1);
-    // then to each encounter (2, 3, 4) and to the single star at the edge (5).
+    // The guide's way (GUION.md v2, 39–45): copied from star to star outward from the ship (ch 0..1).
     const burb = crearBurbuja(S, ZOO.clone().sub(S).setY(0));
     add(burb.estrellas, root, 3);
     add(burb.hilos, root, 3);
@@ -281,16 +277,9 @@ export const galaxia: EscenaChasis = {
     );
     copias.points.position.copy(S);
     copias.u.uFuente.value = 1;
-    // (Where the camera ends up at each, so the spark waits in sight: among the probes, in the
-    // cluster where its call starts, among the dead collectors; and beside the single star.)
-    const dirDe = (az: number, el: number) => V(Math.cos(D2R(el)) * Math.sin(D2R(az)), Math.sin(D2R(el)), Math.cos(D2R(el)) * Math.cos(D2R(az)));
-    const paradas = [
-      burb.hoja.clone(),
-      ZOO.clone().addScaledVector(dirDe(AZ_ALBA + 40, 9), R_ZOO * 3.4),
-      CALLAN.clone().addScaledVector(ORIGEN_LLAMADA, R_CALLAN),
-      FILTRO.clone().addScaledVector(dirDe(AZ_ALBA + 160 + 98, 5), R_FILTRO * 1.9).add(V(0, R_FILTRO * 0.2, 0)),
-      UNA.clone().add(V(-0.0006, 0, 0)),
-    ];
+    // (the way from each encounter to the next, and out towards the edge: not all the way, where the
+    // disc's stars have ended)
+    const paradas = [ZOO, CALLAN, FILTRO, FILTRO.clone().lerp(UNA, 0.4)];
     // And a corridor of them along each crossing, so the middle of the way, far from both ends, is no
     // black either: the disc's own stars round the way, ours.
     const corredores = [0, 1, 2].map((k) => {
@@ -318,12 +307,7 @@ export const galaxia: EscenaChasis = {
     });
     const segmento = new THREE.Line3();
     const enSeg = V();
-    const caminoCh: Camino = (sv, out) => {
-      if (sv <= 1) return burb.rama(sv, out);
-      const i = Math.min(Math.floor(sv - 1), paradas.length - 2);
-      const t = THREE.MathUtils.smoothstep(sv - 1 - i, 0, 1);
-      return out.copy(paradas[i]).lerp(paradas[i + 1], t);
-    };
+    const caminoCh: Camino = (sv, out) => burb.rama(Math.min(sv, 1), out);
     tl.set({ ...Cn(Q), ox: 0, oy: 0, oz: 0, az: 120, el: 10, ld: LOG0 + 0.5, yaw: 90, pitch: -90, roll: 0, fov: 40, bur: 0, ir: 0, gal: 1, zoo: 0, callan: 0, calla: 0, filtro: 0, una: 0, ch: 0, lw: 0, tit: 0, mapa: 0, nombres: 0, llama: 0 });
 
     // Copied from star to star: the camera rides one branch, the stars it touches turn ours.
@@ -356,89 +340,57 @@ export const galaxia: EscenaChasis = {
     luego(3.4, 1.4, { mapa: 0 });
     tl.with(2.4, { bur: 120 });
     luego(2.6, 2.2, { ir: 1 });
-    // (the moment: as it goes dark and warm the camera sweeps down round it to look across its disc,
-    // a dimmed, smouldering spiral seen low, before going down into it)
-    tl.to(5.4, { ...Cn(G), ld: 1.92, el: 16, az: 222 });
+    // (the moment: as it goes dark and warm the camera, over it, starts down into it: camara.ts)
+    tl.with(DESDE - tl.at('tipo'), { ...Cn(G) });
+    tl.wait(5.4);
 
-    // Down into the disc: three encounters, each a place of its own. The camera goes with the spark,
-    // stays, and looks. All the way to the edge it turns one way round (the encounters follow on in
-    // azimuth), and the galaxy behind them dims, so the bulge seen edge-on is no burnt white band.
-    const cerca = (a: number, ref: number) => a + 360 * Math.round((ref - a) / 360);
+    // Down into the disc: three encounters, each a place of its own, and out to the edge: one flight
+    // (camara.ts). What is lit goes by where the flight is; the galaxy round them dims, so the bulge
+    // seen edge-on is no burnt white band.
+    const { ruta: viaje, t: T } = travesia();
+    const pres = (n: string, p0: number, p1: number, a: number, b: number) => {
+      tl.keyAt(p0, { [n]: a });
+      tl.keyAt(p1, { [n]: b });
+    };
 
     // A living world, its own seas and lands, and round it a still lattice of probes that never
-    // touch it. The camera comes in on its night side, its star right behind it: a dark disc ringed
-    // by its air; turning, the star rises over its limb, a dawn on a world we leave in peace. The
-    // spark takes its place among the probes.
+    // touch it. The camera comes down on its night side, its star right behind it: a dark disc ringed
+    // by its air that grows; over its limb the star rises, a dawn on a world we leave in peace.
     tl.label('zoo').caption(10.4, 'El zoológico', '¿Por qué no vemos a nadie? Quizá alguien nos vio y nos dejó tranquilos. Al pasar, nosotros también dejamos un mundo vivo en paz.');
-    tl.with(1.2, { ...Cn(ZOO), ir: 0.35 });
-    luego(0.6, 2.2, { zoo: 1 });
-    luego(0.4, 3.4, { ch: 2 });
+    tl.with(1.2, { ir: 0.35 });
     luego(0.2, 2.4, { fondo: 1, bulbo: 1, hb: 1 });
-    tl.to(3.2, { ld: Math.log10(R_ZOO * 9), el: 8, az: AZ_ALBA - 9 });
-    tl.to(3.4, { ld: Math.log10(R_ZOO * 4.2), el: 7, az: AZ_ALBA + 6, fov: 38 });
-    tl.to(3.8, { ld: Math.log10(R_ZOO * 4.0), el: 6, az: AZ_ALBA + 44 });
+    pres('zoo', T.zooA - 3.0, T.zooA - 1.2, 0, 1);
+    pres('zoo', T.zooC + 0.2, T.zooC + 1.4, 1, 0);
+    tl.wait(10.4);
 
-    // A crowded cluster of old stars, a ball of lights. From its edge the spark calls; the call
-    // sweeps through it, and every star it passes trembles and goes out, until the ball is a dark
-    // ghost of embers. The camera goes in among them as they go quiet.
+    // A crowded cluster of old stars, a ball of lights. A call from its edge sweeps through it, and
+    // every star it passes trembles and goes out, until the ball is a dark ghost of embers. The
+    // camera goes through it as they go quiet.
     tl.label('callan').caption(11.0, 'Los que callan', 'O callan a propósito, porque hacerse oír puede ser peligroso.');
-    luego(1.2, 1.2, { zoo: 0 });
-    // (from one encounter to the next: out first, then across, then in; never across while close;
-    // backing away from the living world, its cage of probes round it a moment)
-    luego(1.6, 1.4, { ...Cn(CALLAN) });
-    luego(1.8, 1.4, { callan: 1 });
-    luego(0.9, 2.6, { ch: 3 });
-    luego(6.0, 4.6, { llama: 1 });
-    tl.to(1.2, { ld: Math.log10(R_ZOO * 13), el: 12, az: AZ_ALBA + 56 });
-    tl.to(1.4, { ld: 0.4, el: 18, az: AZ_ALBA + 66 });
-    tl.to(2.2, { ld: Math.log10(R_CALLAN * 4.2), el: 14, az: AZ_ALBA + 80 });
-    // (and into the ball as the call sweeps it: its stars going out round the camera, not only seen)
-    tl.to(3.0, { ld: Math.log10(R_CALLAN * 1.6), el: 10, az: AZ_ALBA + 110, fov: 48 });
-    tl.to(3.2, { ld: Math.log10(R_CALLAN * 0.55), el: 5, az: AZ_ALBA + 150, fov: 54 });
+    pres('callan', T.calA - 4.0, T.calA - 2.4, 0, 1);
+    pres('llama', T.calA - 0.4, T.calA + 4.4, 0, 1);
+    pres('callan', T.calC + 0.6, T.calC + 1.8, 1, 0);
+    tl.wait(11.0);
 
     // A swarm that died, round a cold red star: the camera goes in through its wreck, broken
     // collectors tumbling past close enough to touch, black against the star or catching its dull
-    // light. The spark flickers, as if it too would go out.
-    const AZ_FIL = AZ_ALBA + 158;
+    // light.
     tl.label('filtro').caption(12.0, 'El Gran Filtro', 'O casi todas se apagan antes de llegar tan lejos, como este enjambre muerto. ¿Ese filtro quedó atrás, o nos espera?');
-    luego(0.4, 1.2, { callan: 0 });
-    // (across only once out: across while close, the camera shot past what it framed)
-    luego(1.7, 1.5, { ...Cn(FILTRO) });
-    luego(1.6, 1.6, { filtro: 1 });
-    luego(0.6, 2.8, { ch: 4 });
+    pres('filtro', T.filA - 3.6, T.filA - 2.0, 0, 1);
+    pres('filtro', T.filC + 0.4, T.filC + 1.6, 1, 0);
     luego(4.4, 2.0, { tit: 1 });
-    tl.to(2.2, { ld: 0.45, el: 16, az: AZ_FIL });
-    tl.to(2.6, { ld: Math.log10(R_FILTRO * 9), el: 12, az: AZ_FIL + 18 });
-    tl.to(3.6, { ld: Math.log10(R_FILTRO * 4.0), el: 7, az: AZ_FIL + 48, fov: 50 });
-    tl.to(3.6, { ld: Math.log10(R_FILTRO * 2.9), el: 3, az: AZ_FIL + 92 });
+    tl.wait(12.0);
 
-    // The edge. Up out of the disc as the spark crosses it: the whole galaxy below, ours, every
-    // star of it teal; then down to its rim, the galaxy behind the single star there; and round, to
-    // face out: black, and that one star. (Its last two stretches as they were: the act after takes
-    // up from there; one turn further on, the same place.)
-    const azFuera = cerca(angulos(UNA.clone().sub(G).setY(0)).az, 399) + 360;
-    const MEDIO = UNA.clone().lerp(G, 0.5);
+    // The edge. On outwards, the same way: the disc's stars thin out and end; black, and one star
+    // ahead. (It ends beside it, looking out at it: the act after takes up from there.)
     tl.label('borde').caption(13.6, 'El borde y el silencio', 'Llegamos al borde, y vuelve la pregunta del principio: ¿dónde están todos? Quizá se fueron hacia adentro.');
-    luego(0.4, 1.2, { filtro: 0 });
-    // (the galaxy whole, and then edge-on from its rim, dimmer than it was: from the rim its stars
-    // pile up into a burnt band; it is back to its light by the last stretch, turned away from it)
-    luego(0.2, 2.8, { fondo: 0.15 });
-    luego(5.0, 2.4, { fondo: 0.8 });
-    luego(7.6, 3.0, { fondo: 0 });
-    // (the bubble round the Sun, a bright knot now that the whole galaxy is ours, fades; the bulge and
-    // the haze stay dim for the reveal, and are back by the last stretch)
+    // (the galaxy is behind it: back to its light)
+    luego(0.2, 2.8, { fondo: 0 });
     luego(7.4, 3.2, { hb: 0, bulbo: 0 });
-    luego(1.0, 2.6, { ...Cn(MEDIO) });
-    luego(3.8, 2.4, { ...Cn(UNA) });
-    luego(3.0, 1.4, { una: 1 });
+    pres('una', T.filC + 0.6, T.filC + 2.0, 0, 1);
     luego(0.2, 0.6, { tit: 0 });
-    luego(0.8, 4.8, { ch: 5 });
     luego(0.4, 2.4, { ir: 0 });
-    tl.to(2.0, { ld: 0.6, el: 24, az: AZ_FIL + 118 });
-    tl.to(3.0, { ld: 2.1, el: 42, az: azFuera - 46, fov: 46 });
-    tl.to(2.6, { ld: 0.95, el: 20, az: azFuera + 8 });
-    tl.to(3.4, { ld: -0.4, el: 6, az: azFuera + 150 });
-    tl.to(2.6, { ld: Math.log10(0.0021), el: 4, az: azFuera + 180, fov: 44 });
+    tl.wait(13.6);
 
     // ---------------------------------------------------------------- «La burbuja» as a ride
     // After the relay (as it was up to PB), the spark hops: three stars, each farther and sooner,
@@ -603,13 +555,13 @@ export const galaxia: EscenaChasis = {
     const tmpS = V();
     const tm = toma(tl, 0);
     const tmR = toma(tl, 0);
-    const camFin = toma(tl, tl.length);
+    const enRuta: PlanoCamara = { pos: V(), quat: new THREE.Quaternion(), fov: 40, dist: 1, lw: 0 };
+    const tmpG = V();
     // (the spark is lit the whole act)
     tl.keyAt(0, { on: 1 });
     // The shots (chasis/toma.ts), and the spark's way in from the ship (the seam's picture, in this
     // act's units: where the sail's act leaves it).
-    // (the crossings between encounters, at their farthest, look down on the disc and its stars from
-    // above, not along it at a black band)
+    // (over the galaxy seen whole, high enough to see its disc open)
     escribir(
       tl,
       TOMA_GALAXIA.map((r) => (r[0] > 20 && r[0] < 62 && r[3] > 0 ? [r[0], r[1], Math.max(r[2], 12 + 30 * Math.min(1, r[3])), ...r.slice(3)] : r)),
@@ -626,25 +578,34 @@ export const galaxia: EscenaChasis = {
       film: { strength: 0.7, radius: 0.65, threshold: 0.4, exposure: 1.1 },
       presencias: ['copias', 'zoo', 'callan', 'filtro', 'fondo', 'bulbo', 'hb', 'una', 'llama', 'mapa', 'nombres'],
       entrada: { pos: Q.clone(), escala: D0 / 9 },
-      salida: { pos: UNA.clone(), escala: camFin.pos.distanceTo(UNA) / 200 },
+      salida: { pos: UNA.clone(), escala: D_FIN / 200 },
       relevoMaxPx: 3,
-      // The spark: hopping from star to star in the bubble (its way by the beat), then on through the
-      // galaxy from encounter to encounter.
+      // The guide: hopping from star to star in the bubble (its way by the beat); then where the flight
+      // is headed.
       guia(p, out) {
         if (p > PB && p < P_SUELTA) ruta(p, out);
         else caminoCh(chDe(p), out);
         // (it comes in where the sail's act left it, on the ship, and joins its own way in two beats)
         if (p < 2) out.addScaledVector(entra, 1 - THREE.MathUtils.smoothstep(p, 0, 2));
+        if (p > DESDE) out.lerp(viaje.lugar(p + 0.8, tmpG), THREE.MathUtils.smootherstep(p, DESDE, DESDE + 2.8));
+        // (and by the end, where the star act's guide comes in)
+        if (p > tl.length - 2.5) out.lerp(GUIA_FIN, THREE.MathUtils.smootherstep(p, tl.length - 2.5, tl.length));
         return true;
       },
+      // The shot up to the galaxy seen whole; from there the flight (camara.ts), mixed in once.
       camara(p, ch, out) {
-        plano(tl, p, ch, out);
+        if (p <= DESDE) return void plano(tl, p, ch, out);
+        const w = THREE.MathUtils.smootherstep(p, DESDE, DESDE + 2.8);
+        viaje.camara(p, w < 1 ? enRuta : out);
+        if (w < 1) mezclar(plano(tl, p, ch, out), enRuta, w, out);
       },
       escalera: false,
-      // (streaks of speed as the camera dives out of one encounter and into the next: their stars rush by)
+      // (streaks of speed as the camera dives out of one encounter and into the next: their stars rush
+      // by; its pace in decades of distance a beat)
       efectos(p) {
-        const v = Math.abs(tl.get('ld', p + 0.06) - tl.get('ld', p - 0.06)) / 0.12;
-        return { vel: 0.32 * THREE.MathUtils.smoothstep(v, 0.6, 2.2) * (p > tl.at('zoo') - 1 ? 1 : 0) };
+        if (p <= DESDE) return { vel: 0 };
+        const v = viaje.rapidez(p) / Math.max(viaje.escala(p), 1e-12) / Math.LN10;
+        return { vel: 0.32 * THREE.MathUtils.smoothstep(v, 0.5, 1.8) * THREE.MathUtils.smoothstep(p, DESDE + 1, DESDE + 3) };
       },
       cuenta(p) {
         // The power: the light of every star reached (two at first, the whole galaxy at the end).
@@ -715,7 +676,7 @@ export const galaxia: EscenaChasis = {
           zooG.getWorldPosition(tmpO).applyMatrix4(camera.matrixWorldInverse);
           occZoo.set(tmpO.x, tmpO.y, tmpO.z, zooG.getWorldScale(tmpS).x * 0.995);
         } else occZoo.set(0, 0, 0, 0);
-        for (const n of [solZoo, vigias, estrellas, burb.estrellas, burb.hilos]) n.u.uOcc.value.copy(occZoo);
+        for (const n of [solZoo, vigias, estrellas, burb.estrellas, burb.hilos, campos[0], corredores[0].n]) n.u.uOcc.value.copy(occZoo);
         // (dimmed while an encounter holds the frame; between them, as the spark flies on, the disc's
         // stars come back round the camera instead of a black stretch)
         const encuentro = Math.max(tl.get('zoo', p), tl.get('callan', p), tl.get('filtro', p));
@@ -753,12 +714,15 @@ export const galaxia: EscenaChasis = {
         for (const n of nubes) enfocar(n, f.focal, f.dpr, t);
         // (the stars round each encounter, only while the camera is near it: at most a few units)
         for (const n of campos) {
-          n.u.uOn.value = 1 - THREE.MathUtils.smoothstep(camera.position.distanceTo(n.points.position), 16, 30);
+          n.u.uLejos.value = camera.position.distanceTo(n.points.position);
+          // (and none by the single star: black round it)
+          n.u.uOn.value = (1 - THREE.MathUtils.smoothstep(n.u.uLejos.value, 16, 30)) * THREE.MathUtils.smoothstep(camera.position.distanceTo(UNA), 1.5, 5);
           n.u.uMinPx.value = 2.3 * f.dpr;
         }
         for (const x of corredores) {
           segmento.set(x.a, x.c).closestPointToPoint(camera.position, true, enSeg);
-          x.n.u.uOn.value = (1 - THREE.MathUtils.smoothstep(camera.position.distanceTo(enSeg), 14, 30)) * (1 - tl.get('una', p));
+          // (and none by the single star: black round it)
+          x.n.u.uOn.value = (1 - THREE.MathUtils.smoothstep(camera.position.distanceTo(enSeg), 14, 30)) * THREE.MathUtils.smoothstep(camera.position.distanceTo(UNA), 1.5, 5);
           x.n.u.uMinPx.value = 2.3 * f.dpr;
         }
         tocadas.u.uMaxPx.value = 14 * f.dpr;

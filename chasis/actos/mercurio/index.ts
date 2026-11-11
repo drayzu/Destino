@@ -9,11 +9,11 @@ import { COLOR, E, MA, RE, RMA, RV, VE, M, RM, RA, RB, PHI0, PHI, RIEL_A, camino
 import { enfocarMarcas, marcas, nombres, orbitas, type Nombre } from '../../../estudios/revelar';
 import type { Cuenta, Rotulo } from '../../../estudios/placa';
 import { CONTRATO, mezclar, toma as plano } from '../../toma';
-import { primeraPersona } from '../../primera';
-import type { Acto, EscenaChasis, FrameActo } from '../../tipos';
+import type { Acto, EscenaChasis, FrameActo, PlanoCamara } from '../../tipos';
 import { vueloInterior } from '../../../estudios/vuelo';
 import { V, Y, LENTE, LEJOS, rigDe, rielDatos, CADENCIA, rielMalla, cargasDatos, rioDatos, enjambreNube, MINA } from './mundo';
-import { VUELO_MERCURIO } from './camara';
+import { VUELO_MERCURIO, travesia, type TravesiaMercurio } from './camara';
+import { travesia as travesiaSistema } from '../sistema/camara';
 
 /**
  * Study B of the remake: scenes 11 and 12 of ESCALETA.md, «Mercurio se deshace» and «El enjambre»
@@ -240,9 +240,12 @@ export const mercurio: EscenaChasis = {
       return out.set(Math.sin(a) * R, 0.02 + 0.12 * Math.sin(((q - tl.at('pared') - 3.4) / 8) * 2.2), Math.cos(a) * R);
     };
     const tmpO = V();
+    // (the guide: just ahead on the route, then round the Sun on the orbit; `mia` is set below)
+    let mia: TravesiaMercurio | null = null;
     const caminoCh: Camino = (sv, out) => {
       const tSw = tl.at('pared') + 3.4;
-      vuelo.camino(T_C + sv, out);
+      if (mia) mia.ruta.lugar(sv + 0.8, out);
+      else vuelo.camino(T_C + sv, out);
       const k = THREE.MathUtils.smoothstep(sv, tSw - 0.5, tSw + 0.7);
       if (k > 0) out.lerp(orbitaEn(sv, tmpO), k);
       return out;
@@ -261,16 +264,18 @@ export const mercurio: EscenaChasis = {
       tl.keyAt(p, { az: a, el, ld, mx, my, fov });
     }
     tl.keyAt(tl.length, { az: -43.9 + 360 * Math.round((azM + 43.9) / 360), el: 19.6, ld: 2.22, mx: 0.4, my: -0.3, fov: 30 });
-    // First person (DIRECCION.md 26–27): from the system's act's handover on, the camera flies the way
-    // itself: across to Mercury, held on it as it comes and as the rail fires (you ride a load), and
-    // down the river of rock towards the Sun, until the swarm, where the written orbit takes it.
-    const P_FP = tl.at('pared');
-    const enPrimera = primeraPersona(caminoCh, [
-      { c: M, R: RM, cerca: 0.75, destino: [0.4, T_M0 - 1.0], visita: [T_M0 - 3.2, T_M0 + 1.2] },
-      // (down the river the Sun is the way's end: the gaze half on it, not on the river's far end, where
-      // its rock piles into one glare)
-      { c: V(), R: 1, cerca: 0.55, visita: [T_RIO - 7.5, P_FP + 3.6], alcance: 3 },
-    ]);
+    // First person (CAMARA.md, «Mercurio»): the system's flight goes on as one route (camara.ts), down
+    // onto the rail, along the river of rock and into the swarm, where it meets the written orbit round
+    // the Sun on its own way and gives the camera to it, once, over 2.5 beats.
+    // The system's act hands its flight over in mid air (sistema/camara.ts): this act starts as that
+    // flight goes on, the same picture, and lets it go in the open, on the way to Mercury.
+    const llega = travesiaSistema();
+    const enLlegada: PlanoCamara = { pos: V(), quat: new THREE.Quaternion(), fov: 40, dist: 1, lw: 0 };
+    const P_ORB = tl.at('pared') + 4.0;
+    const enOrbita: PlanoCamara = { pos: V(), quat: new THREE.Quaternion(), fov: 40, dist: 1, lw: 0 };
+    mia = travesia(llega, (b) => plano(tl, b, orbitaEn(b, V()), enOrbita).pos.clone(), P_ORB);
+    const laRuta = mia.ruta;
+    const enRuta: PlanoCamara = { pos: V(), quat: new THREE.Quaternion(), fov: 40, dist: 1, lw: 0 };
     const q = V();
     const solV = V();
     const mercV = V();
@@ -285,6 +290,7 @@ export const mercurio: EscenaChasis = {
       lejos: 2000,
       film: { strength: 0.6, radius: 0.55, threshold: 0.62, exposure: 1.05 },
       presencias: ['mina', 'riel', 'rio', 'rioOn', 'cubre', 'mapa', 'nombres'],
+      entrada: { pos: M.clone(), escala: RM },
       salida: { pos: V(), escala: 1 },
       // (the system's act hands the flight over in mid air: the same flight, the same worlds)
       costura: 'cuadro',
@@ -295,12 +301,14 @@ export const mercurio: EscenaChasis = {
       },
       camara(p, ch, out) {
         plano(tl, p, ch, out);
-        const w = THREE.MathUtils.smootherstep(p, 0.3, 1.9) * (1 - THREE.MathUtils.smootherstep(p, P_FP + 2.0, P_FP + 3.8));
-        if (w > 0) mezclar(out, enPrimera(p), w, out);
+        const w = 1 - THREE.MathUtils.smootherstep(p, P_ORB - 0.2, P_ORB + 2.3);
+        if (w > 0) mezclar(out, laRuta.camara(p, enRuta), w, out);
+        const k = 1 - THREE.MathUtils.smootherstep(p, 0.4, 3.4);
+        if (k > 0) mezclar(out, llega.ruta.camara(llega.t.corte + p, enLlegada), k, out);
       },
       escalera: false,
       efectos(p) {
-        const rap = vuelo.velEn(T_C + p, V()).length() * (1 - tl.get('sw', p));
+        const rap = laRuta.rapidez(p) * (1 - tl.get('sw', p));
         return { vel: Math.max(0.14 * THREE.MathUtils.smoothstep(rap, 4, 12), tl.get('vel', p)) };
       },
       cuenta(p) {
