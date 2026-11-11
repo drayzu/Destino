@@ -2,7 +2,7 @@
 
 *10 de noviembre de 2026. Rama `camara-nueva` (sale de `sin-chispa`; `main` y `sin-chispa` no se tocan). Este documento manda sobre la cámara: reemplaza la parte de cámara de DIRECCION.md. Los momentos, su orden, los textos y lo que se ve en cada mundo no cambian.*
 
-**Estado:** el piloto (el sistema solar, 117,5–165,7) está hecho y es el ejemplo a copiar. La **galaxia** (268,3–343,5) también está hecha: es el ejemplo de un viaje que cruza muchas escalas (`decadas`). **Mercurio** está hecho hasta que el río entra al enjambre (165,7–~181; la órbita dentro del enjambre es de la sesión del Sol). El resto de los actos está **por hacer**, uno por sesión, según el guion de abajo. Las decisiones marcadas **«decide Diego»** no se implementan hasta que él las apruebe.
+**Estado:** el piloto (el sistema solar, 117,5–165,7) está hecho y es el ejemplo a copiar. La **galaxia** (268,3–343,5) también está hecha: es el ejemplo de un viaje que cruza muchas escalas (`decadas`). **Mercurio** está hecho hasta que el río entra al enjambre (165,7–~181; la órbita dentro del enjambre es de la sesión del Sol). **La Tierra con el final de Despierta** (68–117,5) está hecha: es el ejemplo de un viaje que baja hasta metros sobre la Tierra y vuelve a subir (marcas en el suelo, ver su sección). El resto de los actos está **por hacer**, uno por sesión, según el guion de abajo. Las decisiones marcadas **«decide Diego»** no se implementan hasta que él las apruebe.
 
 ## Por qué se rehace
 
@@ -101,23 +101,40 @@ Para cada acto: **hoy** (lo que mide la guardia), **el viaje** (cómo va la cám
 - **Cómo hacerlo:** es un viaje que cruza muchas escalas (del frente de radio a la galaxia entera y de vuelta a la vecindad): usar `decadas: true` como la galaxia (ver su sección).
 - **Entrega:** por la luz, como hoy.
 
-### Despierta (52,6–74) · momentos 11–14
+### Despierta (52,6–74) · momentos 11–14 · **salida hecha (68–74)**
 
-- **Hoy:** está bien hasta el cerebro. En la salida (70–74) la cámara va y vuelve (71,1) y cabecea 45° en un compás (73,5) antes de llegar a la Tierra.
-- **El viaje:** 11–13 como están. 14: sale del cerebro **hacia atrás una sola vez**; la red se vuelve la Tierra de noche; sin detenerse sigue bajando en la misma curva hacia el horizonte de Londres. La bajada continúa en el acto de la Tierra: es el mismo descenso.
-- **Entrega:** por un mundo (la Tierra), con el vuelo en marcha: la Tierra lo continúa como Mercurio continúa al sistema.
+- **Antes:** en la salida (70–74) la cámara iba y volvía (71,1: salía a casi 4 radios y bajaba a 0,3) y cabeceaba 45° en un compás (73,5).
+- **El viaje (hecho, 11 nov):** 11–13 como están (el vuelo por la célula, la medusa y el cerebro no se tocó). 14 es una ruta ([despierta/camara.ts](chasis/actos/despierta/camara.ts), `salto()`): desde el punto, donde el vuelo queda quieto, **hacia atrás una sola vez** (en diagonal, no por la misma línea por la que llegó el vuelo: si no, la guardia ve una ida y vuelta); la red se vuelve las luces mientras cruza el suelo sobre Irán; sube hasta ~1,65 radios sobre Arabia mirando la cara de noche, y sin detenerse baja **rodeando el mar Rojo una vez** (siempre girando a la izquierda) hasta el golfo de Adén. La mirada va del punto a la Tierra entera y de ahí directo a las luces de Omán en el horizonte (`HORIZONTE`). Lente 40 (el del vuelo) → 48 una vez al salir.
+  - (No es «hacia el horizonte de Londres» como decía esta sección: la llegada ya era sobre el golfo de Adén, porque el momento 15 sigue el cable de Adén a Bombay.)
+- **Aviso que queda:** zigzag de 27° en 55,2, dentro del vuelo por la célula (11), que no se tocó (su código es idéntico al de antes).
+- **Entrega:** por un mundo (la Tierra), con el vuelo en marcha: la ruta de la Tierra toma los puntos del salto 2 compases antes de la costura y lo va soltando (0,4–3,4), como Mercurio con el sistema.
 
-### Tierra (74–117,5) · momentos 15–21
+### Tierra (74–117,5) · momentos 15–21 · **hecho**
 
-- **Hoy:** el yoyó que Diego vio cerca de 70–90: Tierra entera (71), rasante (73–82), centro de datos (84), rasante (86–96), Tierra entera otra vez (98). El lente hace 50→40→54→40→56→34. La mirada gira 73° y vuelve (79,4).
-- **El viaje:** una V. Baja una vez, sube una vez.
-  - 15: del horizonte al mar, por el cable, sale en Bombay.
-  - 16: sin subir, entra al centro de datos y lo recorre.
-  - 17–18: sale del centro de datos **hacia adelante** y vuela bajo sobre las luces; la pausa (*Hoy*) es ahí, rasante, sin alejarse.
-  - 19–20: empieza a subir y **no vuelve a bajar**: mientras sube, la cara de día y la cortina de infrarrojo.
-  - 21: sigue subiendo junto al cable hasta el anillo.
-  - Un lente (48°); solo al final cierra una vez hacia el lente con que empieza el sistema solar.
-- **Entrega:** por un mundo (la Tierra con su anillo), como hoy.
+- **Antes:** el yoyó que Diego vio cerca de 70–90: Tierra entera (71), rasante (73–82), centro de datos (84), rasante (86–96), Tierra entera otra vez (98). El lente hacía 50→40→54→40→56→34. La mirada giraba 73° y volvía (79,4). Dos cámaras que se pasaban el control (la del acto y la de la sala, `tl2`). Hoja: `docs/camara-nueva/antes-tierra.jpg`.
+- **El viaje (hecho, 11 nov):** una ruta ([tierra/camara.ts](chasis/actos/tierra/camara.ts), `travesia()`), lente 48 hasta el final. Una V: baja una vez (de 0,3 radios a 1,6 m del suelo de la sala) y sube una vez (hasta 23 radios).
+  - 15: sigue bajando del salto al mar frente a Adén y va **sobre el cable** tras el pulso, mirando las luces del horizonte y después Bombay, que crece adelante.
+  - 16: baja **derecho por la línea del cable** hasta el pasillo de la sala, lo recorre (la ola de luz parte del medio cuando entra) y sale **hacia adelante**, tendido y bajo sobre la ciudad.
+  - 17–18: vira a la izquierda sobre las luces de la India, una vez y amplio, y sigue por Ahmedabad, Karachi, Dubái y Riad (la mirada va de una ciudad a la siguiente mientras está adelante) hasta el punto del mar Rojo: la pausa (*Hoy*) en línea recta, despacio, a ~260 km.
+  - 19–20: sube y **no vuelve a bajar**: primero al oeste, mirando el suelo de noche con el día asomando por el borde; después, ya alto, curva al sur (siempre a la izquierda, desde la sala hasta aquí); la cortina de infrarrojo en el camino.
+  - 21: junto al cable, **mirando la Tierra**, que se achica y se enfría mientras las fábricas suben hacia nosotros; el anillo pasa de canto y se abre; el único alejamiento hasta la Tierra con su anillo, que es la última toma (fija, 34°): la ruta le pasa la cámara una vez en 2,6 compases.
+- **Lo que se aprendió (para Apertura y Final, que también bajan a una superficie):**
+  - Con `decadas`, la Tierra es un solo mundo y la distancia a su centro no dice nada cuando se vuela bajo. Se ponen **marcas en el suelo** bajo el camino (`marcasSuelo`, en despierta/camara.ts): a r(2 − r) del centro, así su distancia es la altura abajo y la distancia al centro desde dos radios, sin saltos. Con eso la cámara va lenta abajo y rápida arriba, en todas las escalas.
+  - Los puntos tienen que ir en **pasos de ×3** hacia lo que se acerca (también en metros): un paso 15 veces más corto que el anterior quebró la curva y la cámara cayó en picada.
+  - Ojo con dos puntos de un mismo camino con escalas distintas: `rutaSuave(s)` no es lineal en `s` (s = 7,9 queda a 0,8° de Bombay, no a 2°). Medir dónde cae cada punto.
+  - **Nunca mezclar a medias dos miradas casi opuestas** (retrocediendo, «adelante» queda justo detrás del punto que se mira): la mezcla no sabe por dónde girar y la imagen da vueltas. Se pasa entero de una a otra.
+  - **El «arriba» del suelo (`suelos`) no puede coincidir con la mirada**: mirando el centro de la Tierra, el «arriba» tiene que ser el del mundo, y se cambia a mitad del giro de la mirada.
+  - Mirar un punto fijo mientras el camino gira lo marca `direccion` como cabeceo: los giros del camino van cuando la mirada ya va hacia donde se gira, y las pausas van en línea recta.
+  - Un objetivo de mirada sobre el suelo a 30° de distancia, visto desde 1,5 radios, cae en el borde: para mirar el suelo hay que elegir un punto cerca de la vertical.
+- **Lo que cambió fuera de la cámara:** la sala ahora está girada +13° (sus pasillos a lo largo del cable) en vez de −7°: ese giro estaba puesto para la cámara («para que entre en el sentido en que viene girando»), y con −7° entrar al pasillo exigía una S. `marcoSala` (tierra/mundo.ts) da su marco a la sala y a la ruta. La ola de la sala (`ola`) quedó atada a la ruta (`t.sala0`), y cae en el mismo compás que antes. Las demás pistas de contenido quedaron idénticas (se comprobó compás por compás).
+- **Revisado:** `tsc`, `guardias` (y toda la obra), `destellos` y `direccion --imagen` en 52–120: sin avisos salvo el de 55,2 (arriba) y el falso positivo conocido de 117,55. Hojas: `tierra-despues-1..3.jpg` (66–117,4).
+- **Pendiente, si Diego lo nota:** ~1 compás oscuro al salir de la sala (85–85,5: la ciudad no se dibuja bajo 3,5 m, por regla del contenido); «Doscientos años de luces» pasa por zonas de pocas luces mientras los años retroceden (89,5–91,5 se ve tenue); la cara de día en 98–100 es el borde con su luz, no «enorme» (para verla enorme habría que ir al Atlántico y volver, y eso es un vaivén).
+- **Entrega:** por un mundo (la Tierra con su anillo), como antes: la última toma es la misma.
+
+### Dos cosas del motor para preguntarle a Diego (no se tocaron)
+
+- **`ruta.ts`, antes de partir:** con `parte`, el reloj de una ruta corre a velocidad normal antes de su compás de partida y cae a cero al partir; como el ritmo se suaviza (~0,45 compases), la ruta ya se mueve un poco antes de partir. En Despierta eso dio un tirón: se evitó desde el acto, dejando la cámara del salto quieta hasta su partida (`t.sale`). Arreglarlo en `ruta.ts` (reloj quieto antes de `desde`) puede cambiar levemente el arranque del sistema solar y de Despierta.
+- **`ruta.ts`, `escala`:** la distancia a cada mundo tiene un piso de 1e-4 (en la Tierra, ~640 m), así que en la sala la «escala» que leen las guardias marca ~100 m en vez de 1,6 m. No cambia la imagen; solo la traza de `direccion`.
 
 ### Sistema solar (117,5–165,7) · momentos 22–25 · **hecho (piloto)**
 
@@ -194,7 +211,7 @@ Para cada acto: **hoy** (lo que mide la guardia), **el viaje** (cómo va la cám
 ## Orden de trabajo propuesto
 
 1. ~~**Mercurio**~~ (hecho hasta el enjambre; la órbita queda para la sesión del Sol).
-2. **Tierra**, con el final de **Despierta** (70–74).
+2. ~~**Tierra**, con el final de **Despierta** (70–74)~~ (hecho).
 3. **Apertura** (Diego ya decidió el momento 9: opción A).
 4. **Mente**.
 5. ~~**Galaxia**~~ (hecho por Fable).

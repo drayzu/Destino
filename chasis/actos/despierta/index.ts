@@ -6,10 +6,11 @@ import { pantalla, FONDOS } from '../../../estudios/motor/pantalla';
 import { tierra as tierraHorizontes } from '../../../src/horizontes';
 import { FONT, ink, type Cuenta, type Rotulo } from '../../../estudios/placa';
 import { capaLuz, caraHacia, potencia, puntoTu, anioEn } from '../../../estudios/remake';
-import { CARA, SOL, llegada } from '../tierra';
-import { mezclar, toma as plano, vuelo } from '../../toma';
+import { CARA, SOL } from '../tierra';
+import { mezclar, vuelo } from '../../toma';
 import type { Acto, EscenaChasis, FrameActo } from '../../tipos';
 import { V, LENTE, celulaDatos, redNerviosaDatos, corteza, cerebroDatos } from './mundo';
+import { FIN, OCHO, TU, ULTIMO, salto } from './camara';
 
 /**
  * Scenes 4–5 of ESCALETA.md: «Lo que piensa» and «Ocho mil millones» (GUION.md, moments 10–14).
@@ -225,7 +226,6 @@ export const despierta: EscenaChasis = {
     // us; out between the tentacles, round to see the brain fold where the bell was, and into it, along
     // its network, to the point at its heart. Every knot: [beat, where]; the flight's pace runs through
     // them smoothly (`vu`, by length).
-    const TU = V(0, 0.02, 0.04);
     const NUDOS: [number, THREE.Vector3][] = [
       [0.0, V(0.7, 1.55, 2.3)],
       [1.4, V(0.56, 1.05, 1.62)],
@@ -242,7 +242,7 @@ export const despierta: EscenaChasis = {
       [12.8, V(1.1, 0.22, 0.55)],
       [13.6, V(0.55, 0.12, 0.3)],
       [14.4, V(0.2, 0.06, 0.18)],
-      [15.4, V(0.1, 0.05, 0.13)],
+      [OCHO, ULTIMO.clone()],
     ];
     const ruta = new THREE.CatmullRomCurve3(NUDOS.map(([, v]) => v), false, 'centripetal');
     {
@@ -276,27 +276,13 @@ export const despierta: EscenaChasis = {
     mira(13.2, TU, 0.6);
     mira(14.2, TU, 0.9);
     mira(15.0, TU, 1);
-    // The leap (chasis/toma.ts `toma`, round the point and then the Earth's centre): from where the flight
-    // rests, straight back out as the network streams past into the Earth's lights, round to its night
-    // face; then down, banking, the gaze rising to the horizon, onto the glide tierra.ts goes on with.
+    // The leap (camara.ts, one route): from where the flight rests, straight back out as the network
+    // becomes the Earth's lights, up over its night face, and down in the same curve onto the Gulf of
+    // Aden, where the Earth's act goes on with the same route.
     const o8 = tl.at('ocho');
-    const enTu = (() => {
-      const v = NUDOS[NUDOS.length - 1][1].clone().sub(TU);
-      return { az: THREE.MathUtils.radToDeg(Math.atan2(v.x, v.z)), el: THREE.MathUtils.radToDeg(Math.asin(v.y / v.length())), ld: Math.log10(v.length()) };
-    })();
-    tl.keyAt(o8 - 0.6, { ...enTu, pitch: -90, yaw: 90, fov: 40, roll: 0 });
-    tl.keyAt(o8, { ...enTu });
-    tl.keyAt(o8 + 0.5, { ld: enTu.ld + 0.1 });
-    tl.keyAt(o8 + 1.4, { az: enTu.az * 0.4 - 8, el: 11, ld: 0.0 });
-    tl.keyAt(o8 + 2.2, { ld: 0.36 });
-    tl.keyAt(o8 + 3.2, { az: -16, el: 12, ld: 0.58, pitch: -90, yaw: 90, fov: 40, roll: 0 });
-    const fin = tl.length;
-    const medio = llegada(-1.6);
-    tl.keyAt(o8 + 4.5, { az: medio.az / 2, el: (8 + medio.el) / 2, ld: 0.3, pitch: -72, yaw: 80, fov: 45, roll: 9 });
-    for (const t of [-0.7, 0]) tl.keyAt(fin + t, { ...llegada(t), roll: 0 });
-    // (round the point, then the Earth's centre: the same place within a hair)
-    tl.keyAt(o8 - 0.6, { cx: TU.x, cy: TU.y, cz: TU.z }).keyAt(o8 + 0.4, { cx: TU.x, cy: TU.y, cz: TU.z }).keyAt(o8 + 2.0, { cx: 0, cy: 0, cz: 0 });
-    /** Where the flight hands over to the shot. */
+    if (Math.abs(o8 - OCHO) > 1e-6 || Math.abs(tl.length - FIN) > 1e-6) throw new Error(`despierta: «ocho» en ${o8} y fin en ${tl.length}; camara.ts los espera en ${OCHO} y ${FIN}`);
+    const elSalto = salto();
+    /** Where the flight hands over to the leap (the same place: the flight's last knot, at rest). */
     const RELEVO_TOMA = [o8 - 0.3, o8 + 0.1];
     const cVuelo = { pos: V(), quat: new THREE.Quaternion(), fov: 40, dist: 1, lw: 0 };
     const tu = add(puntoTu(TU, 0.006));
@@ -319,12 +305,15 @@ export const despierta: EscenaChasis = {
         return false;
       },
       camara(p, _ch, out) {
+        // (the leap held where it leaves until it leaves: before its first beat a route's clock still
+        // runs, and its smoothed pace stirs it, so it set off with a jolt; chasis/ruta.ts, noted in CAMARA.md)
+        const q = Math.max(p, elSalto.t.sale);
         if (p >= RELEVO_TOMA[1]) {
-          plano(tl, p, null, out);
+          elSalto.ruta.camara(q, out);
           return;
         }
         vuelo(tl, p, ruta, p > RELEVO_TOMA[0] ? cVuelo : out, { adelante: 0.04, alabeo: 0, nivel: true });
-        if (p > RELEVO_TOMA[0]) mezclar(cVuelo, plano(tl, p, null, out), THREE.MathUtils.smoothstep(p, RELEVO_TOMA[0], RELEVO_TOMA[1]), out);
+        if (p > RELEVO_TOMA[0]) mezclar(cVuelo, elSalto.ruta.camara(q, out), THREE.MathUtils.smoothstep(p, RELEVO_TOMA[0], RELEVO_TOMA[1]), out);
       },
       tapa(p) {
         return tl.get('blanco', p);

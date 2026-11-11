@@ -5,13 +5,18 @@ import { lerp } from '../../../estudios/motor/math';
 import { ease, mapaTierra } from '../../../estudios/comun';
 import { tierra as tierraHorizontes } from '../../../src/horizontes';
 import { TEAL, caraHacia, dirLatLon, potencia, puntoTu, anioEn } from '../../../estudios/remake';
-import { angulos, toma } from '../../../estudios/rig';
-import { crearChispa, montar, type Chispa } from '../../../estudios/chispa';
+import { angulos } from '../../../estudios/rig';
+import { crearChispa, type Chispa } from '../../../estudios/chispa';
+import { FIN as FIN_SALTO, salto } from '../despierta/camara';
+import { travesia } from './camara';
+
+/** The beats over which the route gives the camera to the last shot (the whole Earth with its ring). */
+const MEZCLA_FIN = 2.6;
 import type { Rotulo } from '../../../estudios/placa';
 import type { Acto, EscenaChasis, FrameActo, PlanoCamara } from '../../tipos';
-import { mezclar, toma as plano, vuelo } from '../../toma';
-import { GLSL_RED, GLSL_SALA, LARGO_SALA, ORIGEN_RED, PASILLO_Z, ciudadDatos, redDatos, rutasRed, salaDatos } from '../../../estudios/momentos-tierra';
-import { V, CARA, CABLE, TU_EN, SOL, ALTO, S_CAIRO, rutaTierra, rutaSuave, BRILLO, llegada, sueloTierra, DC, COPIAS, HALO, HALO_IR, GEO, lpDe, base, luces, GLSL_LUCES, mapaCalor, CALOR, cableDatos, cargaDatos, anilloDatos } from './mundo';
+import { mezclar, toma as plano } from '../../toma';
+import { GLSL_RED, GLSL_SALA, ORIGEN_RED, ciudadDatos, redDatos, rutasRed, salaDatos } from '../../../estudios/momentos-tierra';
+import { V, CARA, CABLE, TU_EN, SOL, ALTO, rutaTierra, BRILLO, llegada, DC, COPIAS, HALO, HALO_IR, GEO, lpDe, base, luces, GLSL_LUCES, mapaCalor, CALOR, cableDatos, cargaDatos, anilloDatos, marcoSala } from './mundo';
 
 /**
  * Study A of the remake: scenes 6 and 7 of ESCALETA.md, «La Tierra de noche» and «El cable»
@@ -52,9 +57,6 @@ export const tierraNoche: EscenaChasis = {
 
     const cDir = dirLatLon(CABLE.lat, CABLE.lon);
     const cW = cDir.clone().applyQuaternion(earth.quaternion);
-    const cAng = angulos(cW);
-    /** Riding beside the cable, not on it: a fixed step east of it, close enough for the factories to go by large. */
-    const lado = V(0, 1, 0).cross(cW).normalize().multiplyScalar(0.011);
     /** The last view: 48° above the equator and turned from the cable, so the ring opens and the cable shows in profile. */
     const norte = V(0, 1, 0).applyQuaternion(earth.quaternion);
     const fin = angulos(cW.clone().applyAxisAngle(norte, THREE.MathUtils.degToRad(-75)).multiplyScalar(Math.cos(0.84)).addScaledVector(norte, Math.sin(0.84)));
@@ -152,20 +154,9 @@ export const tierraNoche: EscenaChasis = {
     });
 
     // The data centre's hall, in metres, standing on the ground at DC (its own frame: east, up, south).
-    const M = 1 / 6371000;
-    const dcE = dirLatLon(DC[0], DC[1]);
-    const dcW = dcE.clone().applyQuaternion(earth.quaternion);
-    const esteW = V(-Math.sin(THREE.MathUtils.degToRad(DC[1])), 0, -Math.cos(THREE.MathUtils.degToRad(DC[1]))).applyQuaternion(earth.quaternion);
-    const surW = esteW.clone().cross(dcW).normalize();
-    const qL = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(esteW, dcW, surW));
-    const qLinv = qL.clone().invert();
-    /** World to the hall's frame (in Earth radii, its origin on the ground at DC), and back. */
-    const aLocal = (w: THREE.Vector3, out = V()) => out.copy(w).sub(dcW).applyQuaternion(qLinv);
-    const aMundo = (l: THREE.Vector3, out = V()) => out.copy(l).applyQuaternion(qL).add(dcW);
+    const { M, dcW, qL, qSala } = marcoSala(earth.quaternion);
     const salaG = new THREE.Group();
     salaG.position.copy(dcW);
-    // (its aisles turned a little off east, so the camera comes in along the way it has been turning)
-    const qSala = new THREE.Quaternion().setFromAxisAngle(V(0, 1, 0), THREE.MathUtils.degToRad(-7));
     salaG.quaternion.copy(qL).multiply(qSala);
     salaG.scale.setScalar(M);
     root.add(salaG);
@@ -202,46 +193,34 @@ export const tierraNoche: EscenaChasis = {
       tl.with(dur, v, e);
       tl.wait(-off);
     };
-    tl.set({ cx: 0, cy: 0, cz: 0, ox: 0, oy: 0, oz: 0, ...llegada(0), roll: 0, mx: 0, my: 0, anio: 2026, tu: 0, wipe: -1.4, warm: 0, ir: 0, presencia: 1, alto: 1, ind: 0, ani: 0, lh: 1, lp2: 13.28, rs: S_CAIRO, lw: 0, rad: 0, on: 1, cable: 0, dc: 0, copias: 0, vel: 0, frente: -0.05, cables: 0, resto: 1, ola: -1, brillo: BRILLO, pulso: -0.02, vq: 0 });
+    tl.set({ cx: 0, cy: 0, cz: 0, ox: 0, oy: 0, oz: 0, ...llegada(0), roll: 0, mx: 0, my: 0, anio: 2026, tu: 0, wipe: -1.4, warm: 0, ir: 0, presencia: 1, alto: 1, ind: 0, ani: 0, lh: 1, lp2: 13.28, lw: 0, on: 1, cable: 0, dc: 0, copias: 0, vel: 0, frente: -0.05, cables: 0, resto: 1, ola: -1, brillo: BRILLO, pulso: -0.02 });
     // (the lights as bright as the brain's network that became them, at the seam; their own by the hall)
     luego(3.0, 2.6, { brillo: 1 });
     // (and again on the way down onto Mumbai, where they are few and small)
     tl.keyAt(7.2, { brillo: 1 }).keyAt(8.4, { brillo: 2.2 }).keyAt(9.8, { brillo: 1 });
 
-    // Under the Red Sea and the Arabian Sea in a cable to Mumbai; as the spark lands, the pulse runs
-    // on along every cable of the world, coast to coast and over the curve of the Earth to its other
-    // side, while the camera rises off the sea to watch it go.
+    // Under the Red Sea and the Arabian Sea in a cable to Mumbai; as the pulse lands, it runs on along
+    // every cable of the world, coast to coast and over the curve of the Earth to its other side.
     tl.label('otroLado').caption(6.4, 'Al otro lado del mundo', 'Lo que piensa uno, en un instante lo sabe el otro lado del mundo.');
     tl.with(0.8, { cable: 1 });
     luego(0.6, 3.6, { pulso: 1.02 });
-    tl.to(1.0, { rs: S_CAIRO + 1 });
-    // (the act's rig centre goes to the hall once the hall's rig has the camera, unseen: so the pace
-    // measures the dive by how far the camera is from what it frames)
-    luego(4.6, 0.5, { cx: dcW.x, cy: dcW.y, cz: dcW.z });
-    tl.to(3.2, { rs: S_CAIRO + 4 });
+    tl.wait(4.2);
     luego(-0.3, 0.4, { cables: 1 });
     tl.keyAt(tl.at('otroLado') + 3.9, { frente: -0.12 });
     tl.keyAt(tl.at('otroLado') + 4.2, { frente: 0 });
     tl.keyAt(tl.at('otroLado') + 5.3, { frente: 0.55 });
     tl.keyAt(tl.at('otroLado') + 7.2, { frente: 3.5 });
-    tl.to(0.8, { rs: S_CAIRO + 4.6 });
-    tl.wait(1.4);
+    tl.wait(2.2);
 
-    // Down into the data centre the spark went into: from orbit to its roof, and along an aisle of
-    // racks whose lights take its teal as it reaches them; then up and away, its copies leaving.
+    // Down into the data centre: along an aisle of racks whose lights take our teal (its wave is tied to
+    // the camera, below); then out, its copies leaving.
     tl.label('maquinas').caption(7.6, 'Las máquinas que piensan', 'Y ahora pensamos también fuera de la cabeza. Las máquinas que piensan crecen cada año.');
     luego(0, 1.6, { cable: 0 });
     luego(0.4, 2.4, { resto: 0 });
     luego(0, 2.0, { dc: 1 });
-    // (down into the hall ahead of the camera, never past it from above)
-    luego(0.2, 2.0, { rs: S_CAIRO + 5.6 });
     luego(2.8, 0.4, { on: 0 });
-    luego(2.8, 2.6, { ola: 34 });
     luego(5.0, 2.6, { copias: 1 });
     luego(3.3, 0.4, { cables: 0 });
-    // (the act's own rig, unseen while the hall's rig has the camera, waits where «luces» begins)
-    luego(4.0, 2.0, { lw: 0, fov: 34 });
-    luego(6.6, 0.8, { cx: 0, cy: 0, cz: 0 });
     tl.wait(7.6);
 
     tl.label('luces').caption(4.4, 'Doscientos años de luces', 'En doscientos años encendimos el planeta: primero de a poco, después de golpe.');
@@ -254,188 +233,56 @@ export const tierraNoche: EscenaChasis = {
     tl.to(0.7, { anio: 1994, brillo: 1.8 });
     tl.to(3.7, { anio: 2026 });
     tl.keyAt(tl.at('luces') + 5.6, { brillo: 1 });
-    tl.keyAt(tl.at('luces') + 2.2, { az: 18, el: 2, ld: Math.log10(1.13), pitch: -31, yaw: 118, fov: 53 });
-    tl.keyAt(tl.at('luces') + 4.4, { az: 3, el: 6, ld: Math.log10(1.2), pitch: -34, yaw: 90, fov: 52 });
 
     tl.label('hoy').caption(3.6, 'Hoy', 'Hoy usamos diecinueve billones de vatios: tipo 0,73 en la escala de Kardashev. Unos pocos encienden la pantalla en que miras esto.');
     luego(0.4, 0.9, { tu: 1 });
-    // (down over the point among the lights, close, a pause in it: you, today; then up and away for
-    // what comes)
-    {
-      const d = dirLatLon(TU_EN.lat - 3.5, TU_EN.lon - 1.5).applyQuaternion(caraHacia(CARA.lat, CARA.lon));
-      const G = THREE.MathUtils.radToDeg;
-      tl.to(2.6, { az: G(Math.atan2(d.x, d.z)), el: G(Math.asin(d.y)), ld: Math.log10(1.07), pitch: -58, yaw: 88, fov: 46 });
-      tl.to(1.0, { ld: Math.log10(1.08) });
-    }
+    tl.wait(3.6);
 
     tl.label('energia').caption(3.6, 'Más energía, más calor', 'Hay espacio para crecer: el Sol le da a la Tierra casi diez mil veces más. Pero lo que usamos termina como calor.');
     tl.with(1.0, { tu: 0 });
-    tl.to(3.6, { az: -52, el: 12, ld: 0.66, pitch: -90, yaw: 90, fov: 40 });
+    tl.wait(3.6);
 
     tl.label('calor').caption(3.9, 'El calor nos echa', 'Un planeta solo se enfría brillando hacia el espacio. Si seguimos creciendo aquí, se recalienta: hay que salir.');
     tl.with(0.01, { ir: 1 });
     luego(0.3, 1.8, { wipe: 1.4 }, EASE.sine);
     luego(1.4, 2.4, { warm: 1, lp2: 16 });
     luego(1.6, 1.6, { presencia: 0.45 });
-    tl.to(3.9, { az: -24, el: 8, ld: 0.68 });
+    tl.wait(3.9);
 
     // The thread rises from the equator, seen from the side, and the Earth cools as the industry
-    // climbs it. Then the camera goes beside the cable, looking out at the horizon with the factories
-    // rising through the frame, and looks down more and more as it climbs.
+    // climbs it, the camera beside it.
     tl.label('cable').caption(10.4, 'La industria sale al espacio', 'Las fábricas suben por el cable. Allá arriba su calor se va al vacío, y podemos seguir creciendo hasta el tipo I.');
     tl.with(1.8, { alto: ALTO });
     luego(0.6, 2.4, { ind: 1 });
     luego(0.5, 2.4, { warm: 0 });
     luego(1.3, 1.9, { ir: 0, presencia: 1 });
-    tl.to(2.6, { az: cAng.az + 30, el: cAng.el + 12, ld: 0.5 });
-    tl.to(2.4, { az: cAng.az, el: cAng.el, ld: 0.075, ox: lado.x, oy: lado.y, oz: lado.z, pitch: -36, yaw: 180, roll: 4, fov: 56 });
-    tl.to(5.4, { ld: 0.74, pitch: -74, roll: 0, fov: 48 });
+    tl.wait(10.4);
     luego(-2.2, 3.0, { ani: 1 });
-    // At the top, away from the cable to see the whole Earth with its ring.
-    tl.to(3.0, { az: fin.az, el: fin.el, ld: 1.36, ox: 0, oy: 0, oz: 0, pitch: -90, yaw: 90, fov: 34 });
+    // The last shot: the whole Earth with its ring (where the system's act begins), still; the route
+    // comes to it and gives it the camera (camara.ts).
+    tl.wait(3.0);
+    const P_FIN = tl.at('cable') + 13.4;
+    {
+      const finToma = { cx: 0, cy: 0, cz: 0, az: fin.az, el: fin.el, ld: 1.36, ox: 0, oy: 0, oz: 0, pitch: -90, yaw: 90, roll: 0, mx: 0, my: 0, lw: 0, fov: 34 };
+      tl.keyAt(P_FIN - MEZCLA_FIN, finToma).keyAt(P_FIN, finToma);
+    }
     tl.label('fin').wait(0.6);
 
-    // ---- The camera from the cable to the hall and back up: a rig of its own in the hall's frame
-    // (its «up» is the ground's up at Mumbai, so the curve of the Earth and the aisle's floor stay
-    // level). It takes over from the act's rig while both ride the spark (the same shot), and hands
-    // back where «luces» begins, standing exactly where the act's rig stands then.
-    const P0 = 2.5;
-    /** Where the hall's rig has taken the camera over from the act's. */
-    const D1_ = 5.6;
-    const P1 = tl.at('luces');
-    /** The frame the act's shot is written in: the ground's under the spark on the ride, else its own. */
-    const idQ = new THREE.Quaternion();
-    const marcoEn = (pp: number) => {
-      const rad = tl.get('rad', pp);
-      return rad > 0 ? idQ.clone().slerp(sueloTierra(tl.get('rs', pp), earth.quaternion), rad) : null;
-    };
-    // The glide over the night Earth that despierta lands on (`llegada`), slow, east towards the
-    // lights of India, until the hall's rig takes the camera; the act's own shot, unseen while the
-    // hall's has it, waits over the whole Earth where «luces» begins.
-    for (let t = 0; t <= 1.41; t += 0.7) tl.keyAt(t, llegada(t));
-    // Then down from it to just over the sea, and along the cable after its pulse, first person
-    // (chasis/toma.ts `vuelo`), the ground's «up» always up: Arabia's lights to the left, the curve of
-    // the Earth ahead, Mumbai coming up over it.
-    const sobreW = (la: number, lo: number, alt: number) => dirLatLon(la, lo).multiplyScalar(1 + alt).applyQuaternion(earth.quaternion);
-    const PASO_MAR: [number, number, number, number][] = [
-      [0, 6, 41, 0.3],
-      [1.3, 9.2, 44.6, 0.16],
-      [2.2, 12.6, 48.8, 0.07],
-      [3.0, 16.2, 53.2, 0.036],
-      [3.8, 20.0, 59.2, 0.03],
-      [4.7, 20.6, 66.0, 0.034],
-      [5.6, 19.8, 70.2, 0.05],
-    ];
-    const mar = new THREE.CatmullRomCurve3(PASO_MAR.map(([, la, lo, al]) => sobreW(la, lo, al)), false, 'centripetal');
-    {
-      const K = 40;
-      const largos = mar.getLengths((PASO_MAR.length - 1) * K);
-      PASO_MAR.forEach(([b], k) => tl.keyAt(b, { vq: largos[k * K] / largos[largos.length - 1] }));
-    }
-    tl.keyAt(0.6, { my: 0 }).keyAt(1.6, { my: -6 }).keyAt(3.0, { my: 7 }).keyAt(D1_, { my: 9 });
-    /** Where the flight over the sea hands over from the shot it lands on. */
-    const SOBRE_MAR = 1.3;
-    const LUCES0 = { az: 36, el: -3, ld: Math.log10(1.1), pitch: -27, yaw: 145, roll: 0, my: 0, fov: 54 };
-    tl.keyAt(P1 - 1, LUCES0).keyAt(P1, LUCES0);
-    const tl2 = new Timeline();
-    /** What the hall's rig looks at: the far end of the aisle, at eye height (hall frame, radii). */
-    const enHall = (x: number, y: number, z: number) => V(x * M, y * M, z * M).applyQuaternion(qSala);
-    const cL = enHall(LARGO_SALA / 2 + 2, 1.5, PASILLO_Z);
-    const dirLocal = (w: THREE.Vector3) => w.clone().applyQuaternion(qLinv);
-    const rigLocal = (posL: THREE.Vector3) => {
-      const d = posL.clone().sub(cL);
-      return { ...angulos(d), ld: Math.log10(d.length()) };
-    };
-    /** The rig's pitch, yaw and roll that give this gaze and this «up» from this place (hall frame). */
-    const miradaLocal = (posL: THREE.Vector3, dir: THREE.Vector3, up: THREE.Vector3) => {
-      const r = posL.clone().sub(cL).normalize();
-      const e = V(0, 1, 0).cross(r).normalize();
-      const n = r.clone().cross(e).normalize();
-      const sp = THREE.MathUtils.clamp(dir.dot(r), -1, 1);
-      const pitch = Math.asin(sp);
-      const h = dir.clone().addScaledVector(r, -sp).normalize();
-      const yaw = Math.atan2(h.dot(n), h.dot(e));
-      const up0 = h.clone().multiplyScalar(-Math.sin(pitch)).addScaledVector(r, Math.cos(pitch));
-      const roll = Math.atan2(up0.clone().cross(up).dot(dir), up0.dot(up));
-      const G = THREE.MathUtils.radToDeg;
-      // (the same gaze written with the yaw nearest 90, the rig's own: past the vertical if need be)
-      if (Math.cos(yaw - Math.PI / 2) < 0) return { pitch: -180 - G(pitch), yaw: G(yaw) + 180, roll: ((G(roll) + 360) % 360) - 180 };
-      return { pitch: G(pitch), yaw: G(yaw), roll: G(roll) };
-    };
-    /** A camera of the act's own (the act's units) as the hall's rig writes it (hall frame). */
-    const enRig = (c: { pos: THREE.Vector3; quat: THREE.Quaternion; fov: number }) => {
-      const posL = aLocal(c.pos);
-      const dir = V(0, 0, -1).applyQuaternion(c.quat);
-      const up = V(0, 1, 0).applyQuaternion(c.quat);
-      return { ...rigLocal(posL), ...miradaLocal(posL, dirLocal(dir), dirLocal(up)), fov: c.fov };
-    };
-    const cVuelo = { pos: V(), quat: new THREE.Quaternion(), fov: 40, dist: 1, lw: 0 };
-    const arribaV = V();
-    /** The act's own camera (before the hall's rig): the shot it lands on, then the flight over the sea. */
-    const camViaje = (pp: number, ch: THREE.Vector3 | null, out: PlanoCamara) => {
-      if (pp >= P1) return plano(tl, pp, ch, out, marcoEn(pp));
-      plano(tl, Math.min(pp, SOBRE_MAR), ch, out, marcoEn(pp));
-      if (pp <= 0) return out;
-      arribaV.copy(mar.getPointAt(THREE.MathUtils.clamp(tl.get('vq', pp), 0, 1))).normalize();
-      vuelo(tl, pp, mar, cVuelo, { pista: 'vq', adelante: 0.08, alabeo: 0, arriba: arribaV });
-      // (its «dist»: how high it flies, the scale of what it sees)
-      cVuelo.dist = Math.max(1e-4, cVuelo.pos.length() - 1);
-      return mezclar(out, cVuelo, THREE.MathUtils.smootherstep(pp, 0, SOBRE_MAR), out);
-    };
-    const camDe = (pp: number, ch: THREE.Vector3 | null) => camViaje(pp, ch, { pos: V(), quat: new THREE.Quaternion(), fov: 40, dist: 1, lw: 0 });
-    // Where the act's rig stands as «luces» begins.
-    const fin0 = enRig(camDe(P1, null));
-    const enSala = (m: number) => Math.log10(m * M);
-    /** A shot over the Earth: from above (lat, lon) at `alt` radii, looking at (tla, tlo) on the ground, the horizon level. */
-    const sobre = (la: number, lo: number, alt: number, tla: number, tlo: number) => {
-      const posW = dirLatLon(la, lo).multiplyScalar(1 + alt).applyQuaternion(earth.quaternion);
-      const tgtW = dirLatLon(tla, tlo).applyQuaternion(earth.quaternion);
-      const posL = aLocal(posW);
-      const dirL = dirLocal(tgtW.sub(posW).normalize());
-      const upL = dirLocal(posW.clone().normalize());
-      upL.addScaledVector(dirL, -upL.dot(dirL)).normalize();
-      return { ...rigLocal(posL), ...miradaLocal(posL, dirL, upL) };
-    };
-    const subida = sobre(18.3, 68.6, 0.07, 19.3, 75.5);
-    const cima = sobre(19.2, 66.5, 0.2, 18.9, 78.5);
-    tl2.set({ cx: cL.x, cy: cL.y, cz: cL.z, ox: 0, oy: 0, oz: 0, pitch: -90, yaw: 90, roll: 0, fov: 40 });
-    // (it takes the camera from the ride where the ride is: the ride's own poses, written in its frame
-    // a little before and after, so it goes on at the ride's pace; see `enRig` below)
-    // Off the ride and up off the sea: India below, the pulse running out to the curve of the Earth.
-    tl2.keyAt(5.8, subida);
-    tl2.keyAt(6.9, { ...cima, fov: 40 });
-    // Down onto the hall and in along its aisle, low over the floor.
-    tl2.keyAt(9.4, { ...rigLocal(enHall(-LARGO_SALA / 2 - 3, 1.6, PASILLO_Z)), pitch: -90, yaw: 90, roll: 0 });
-    tl2.keyAt(11.0, { ...rigLocal(enHall(LARGO_SALA / 2 - 7, 1.55, PASILLO_Z)), pitch: -90, yaw: 90, roll: 0 });
-    // Up and away to where the act's rig waits.
-    // (up through the roof over the city's lights, and on up to where «luces» glides)
-    tl2.keyAt(12.2, { ...sobre(19.0, 72.88, 0.0006, 19.45, 72.95), fov: 46 });
-    tl2.keyAt(P1, fin0);
-    const vW = V();
-
-    /** The spark's way: the act's route to the data centre, then straight down into its hall. */
-    // (where it comes down: the middle of the aisle, the hall's frame turned into the Earth's)
-    const bajaE = enHall(0, 0, PASILLO_Z).applyQuaternion(qL).applyQuaternion(earth.quaternion.clone().invert());
-    const hSala = Math.log10(1.2 * M);
-    const rutaMia = (sv: number, out: THREE.Vector3) => {
-      if (sv <= S_CAIRO + 5) return rutaSuave(sv, out);
-      const k = Math.min(1, (sv - S_CAIRO - 5) / 0.6);
-      const h = Math.pow(10, lerp(Math.log10(0.006), hSala, k));
-      return out.copy(dcE).multiplyScalar(1 + h).addScaledVector(bajaE, k);
-    };
-    const enRuta = (pp: number) => rutaMia(tl.get('rs', pp), V()).applyQuaternion(earth.quaternion);
-    // (the hall's rig from the ride's pose where it starts to take over: the camera goes from one to
-    // the other in `camara`, riding on until the pulse is well on its way, then up off the sea)
-    for (const pp of [P0 + 1.2, P0 + 1.8]) tl2.keyAt(pp, enRig(camDe(pp, enRuta(pp))));
-    const D0 = P0 + 1.8;
-    const D1 = D1_;
-    const cRide = { pos: V(), quat: new THREE.Quaternion(), fov: 40, dist: 1, lw: 0 };
+    // ---- The camera (camara.ts): one route from the leap out of the brain, which it takes over over
+    // the first beats, to the whole Earth with its ring, which it gives the camera to over the last.
+    const elSalto = salto();
+    const mia = travesia(plano(tl, P_FIN, null, { pos: V(), quat: new THREE.Quaternion(), fov: 40, dist: 1, lw: 0 }).pos.clone());
+    const laRuta = mia.ruta;
+    const enSalto: PlanoCamara = { pos: V(), quat: new THREE.Quaternion(), fov: 40, dist: 1, lw: 0 };
+    const enFin: PlanoCamara = { pos: V(), quat: new THREE.Quaternion(), fov: 40, dist: 1, lw: 0 };
+    // The racks take our teal as the camera comes into the aisle: the wave runs from the hall's middle,
+    // ahead of it, and both ways.
+    tl.keyAt(mia.t.sala0, { ola: -1 }).keyAt(mia.t.sala0 + 2.6, { ola: 34 });
     const solL = V();
     const camL = V();
     const inv = new THREE.Quaternion();
     const centroV = V();
 
-    const vT = V();
     return {
       id: 'tierra',
       tl,
@@ -452,19 +299,15 @@ export const tierraNoche: EscenaChasis = {
       entrada: { pos: V(), escala: 1 },
       costura: 'mundo',
       guia(p, out) {
-        rutaMia(tl.get('rs', p), out).applyQuaternion(earth.quaternion);
+        laRuta.lugar(p + 0.8, out);
         return true;
       },
-      // The act's rig, and in the hall the hall's (its frame: its «up» the ground's at Mumbai).
-      camara(p, ch, out) {
-        if (p < D0 || p >= P1) {
-          camViaje(p, ch, out);
-          return;
-        }
-        plano(tl2, p, null, out);
-        aMundo(out.pos, out.pos);
-        out.quat.premultiply(qL);
-        if (p < D1) mezclar(camViaje(p, ch, cRide), out, THREE.MathUtils.smoothstep(p, D0, D1), out);
+      camara(p, _ch, out) {
+        laRuta.camara(p, out);
+        const k = 1 - THREE.MathUtils.smootherstep(p, 0.4, 3.4);
+        if (k > 0) mezclar(out, elSalto.ruta.camara(FIN_SALTO + p, enSalto), k, out);
+        const w = THREE.MathUtils.smootherstep(p, P_FIN - MEZCLA_FIN, P_FIN);
+        if (w > 0) mezclar(out, plano(tl, p, null, enFin), w, out);
       },
       escalera: false,
       cuenta(p) {

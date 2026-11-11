@@ -152,6 +152,24 @@ export function sueloTierra(sv: number, q: THREE.Quaternion) {
 }
 /** Where the data centre is, and the cities its copies go to. */
 export const DC = [19.1, 72.9];
+/**
+ * The data centre's hall in the world (the Earth turned by `qE`): its ground point at DC, the ground's
+ * frame there (`qL`: east, up, south), the hall's own turn in it (`qSala`: its aisles run east-north-east,
+ * the way the cable comes in, so the camera comes down the cable's line straight into the aisle), metres
+ * in radii (`M`), and a place in the hall (metres: x along the aisles, y up, z across) in the world
+ * (`enSala`).
+ */
+export function marcoSala(qE: THREE.Quaternion) {
+  const M = 1 / 6371000;
+  const dcE = dirLatLon(DC[0], DC[1]);
+  const dcW = dcE.clone().applyQuaternion(qE);
+  const esteW = V(-Math.sin(THREE.MathUtils.degToRad(DC[1])), 0, -Math.cos(THREE.MathUtils.degToRad(DC[1]))).applyQuaternion(qE);
+  const surW = esteW.clone().cross(dcW).normalize();
+  const qL = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(esteW, dcW, surW));
+  const qSala = new THREE.Quaternion().setFromAxisAngle(V(0, 1, 0), THREE.MathUtils.degToRad(13));
+  const enSala = (x: number, y: number, z: number, out = V()) => out.set(x * M, y * M, z * M).applyQuaternion(qSala).applyQuaternion(qL).add(dcW);
+  return { M, dcE, dcW, qL, qSala, enSala };
+}
 export const COPIAS: [number, number][] = [
   [1.35, 103.8],
   [25.2, 55.3],
