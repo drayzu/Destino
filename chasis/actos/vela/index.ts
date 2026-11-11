@@ -216,7 +216,8 @@ export const vela: EscenaChasis = {
 
     tl.label('velas').caption(5.6, 'Velas de luz', 'Para ir a otra estrella, un láser empuja una vela de pocos gramos. En minutos va a un quinto de la luz.');
     tl.with(1.2, { cx: 0, cy: 0, cz: 0 });
-    luego(1.4, 1.2, { haz: 1 });
+    // (lit as the camera comes past the Sun: it is the line it follows to the sail)
+    luego(0.6, 1.0, { haz: 1 });
     luego(1.6, 1.6, { chH: 1 });
     tl.to(3.0, { az: 28, el: 12, ld: -1.1, fov: 46 });
     luego(0.2, 2.6, { lsol: 2.6, polvo: 1 });

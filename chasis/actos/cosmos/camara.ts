@@ -1,4 +1,6 @@
-
+import * as THREE from 'three';
+import { Timeline } from '../../../estudios/timeline';
+import { ruta, type Ruta } from '../../ruta';
 
 /** The act's shot: p, az, el, ld, lw, mx, my, fov, roll (viaje.transcribir, then by hand). */
 export const TOMA_COSMOS: number[][] = [
@@ -28,62 +30,125 @@ export const TOMA_COSMOS: number[][] = [
   [27.6, 446.47, -47.14, -0.221, 0, -11.64, 64.11, 40, -5.63],
   [28.8, 479.18, -4.89, -0.114, 0, 67.16, 15.07, 40, -7.55],
   [30, 553, 28.35, 0.497, 0, 9.46, -3.2, 40, -0.44],
-  [31.2, 565.43, 26.07, 0.661, 0, 0.07, -0.06, 40, 0],
-  [32.4, 566.33, 26, 0.663, 0, 0, 0, 40, 0],
-  [33.6, 567.63, 25.92, 0.661, 0, -0.03, 0.01, 40, 0],
-  [34.8, 570.72, 24.65, 0.616, 0, 0.01, -0.01, 40, 0],
-  [36, 576.7, 21.53, 0.469, 0, 0.01, 0, 40, 0],
-  [37.2, 584.01, 19.05, 0.117, 0, 0.01, 0, 40, 0],
-  [38.4, 592.64, 17.27, -0.589, 0, 0.01, 0, 40, 0],
-  [39.6, 598.38, 16.27, -1.137, 0, 0, 0, 40, 0],
-  [40, 600, 16, -1.301, 0, 0, 0, 40, 0]
+  [31.2, 205.43, 26.07, 0.661, 0, 0.07, -0.06, 40, 0],
+  [32.4, 206.33, 26, 0.663, 0, 0, 0, 40, 0],
+  [33.6, 207.63, 25.92, 0.661, 0, -0.03, 0.01, 40, 0],
+  [34.8, 210.72, 24.65, 0.616, 0, 0.01, -0.01, 40, 0],
+  [36, 216.7, 21.53, 0.469, 0, 0.01, 0, 40, 0],
+  [37.2, 224.01, 19.05, 0.117, 0, 0.01, 0, 40, 0],
+  [38.4, 232.64, 17.27, -0.589, 0, 0.01, 0, 40, 0],
+  [39.6, 238.38, 16.27, -1.137, 0, 0, 0, 40, 0],
+  [40, 240, 16, -1.301, 0, 0, 0, 40, 0]
 ];
 
 /** Among the bubbles: p, az, el, ld, lw, mx, my, fov, roll, cx, cy, cz (what it looks at). */
+/**
+ * Either side of the flight among our galaxies (below): p, az, el, ld, lw, mx, my, fov, roll, cx, cy,
+ * cz (what it looks at). Before it, close on the wall where the two bubbles touch; after it, the
+ * whole island, where the flight comes out to.
+ */
 export const TOMA_COSMOS_MIRA: number[][] = [
   [18.0, 202.71, -23.8, -0.058, 0, 0, 0, 40.0, 0.0, 0.50363, 0.10945, -0.21895],
-  [18.3, 202.95, -23.99, -0.07, 0, 0, 0, 40.0, 0.01, 0.50331, 0.10938, -0.21883],
-  [18.6, 203.08, -23.94, -0.07, 0, 0, 0, 40.0, -0.01, 0.50397, 0.10951, -0.2191],
-  [18.9, 203.19, -23.73, -0.067, 0, 0, 0, 40.0, -0.0, 0.50309, 0.10959, -0.22002],
-  [19.2, 203.17, -22.96, -0.061, 0, 0, 0, 40.0, 0.04, 0.51596, 0.08953, -0.15259],
-  [19.5, 202.97, -21.09, -0.052, 0, 0, 0, 40.0, 0.14, 0.57119, 0.01802, 0.11908],
-  [19.8, 203.47, -19.6, -0.041, 0, 0, 0, 40.0, -0.01, 0.64806, -0.03493, 0.43464],
-  [20.1, 205.8, -19.94, -0.028, 0, 0, 0, 40.0, -0.5, 0.75116, -0.026, 0.66685],
-  [20.4, 211.0, -23.98, -0.013, 0, 0, 0, 40.0, -1.33, 0.87703, 0.0656, 0.7669],
-  [20.7, 219.83, -31.75, 0.004, 0, 0, 0, 40.0, -2.3, 1.00948, 0.2263, 0.73702],
-  [21.0, 234.18, -42.24, 0.023, 0, 0, 0, 40.0, -2.97, 1.11959, 0.4263, 0.56855],
-  [21.3, 256.13, -51.41, 0.044, 0, 0, 0, 40.0, -2.38, 1.1748, 0.60065, 0.29166],
-  [21.6, 280.95, -54.67, 0.066, 0, 0, 0, 40.0, -0.69, 1.17873, 0.70102, 0.00375],
-  [21.9, 294.64, -51.85, 0.089, 0, 0, 0, 40.0, -3.28, 1.21593, 0.7287, -0.18415],
-  [22.2, 309.85, -40.8, 0.114, 0, 0, 0, 40.0, -22.14, 1.28969, 0.62424, -0.50015],
-  [22.5, 327.22, -21.11, 0.139, 0, 0, 0, 40.0, -34.4, 1.24017, 0.28541, -0.95541],
-  [22.8, 350.88, 8.4, 0.166, 0, 0, 0, 40.0, -41.72, 0.78321, -0.41127, -1.3122],
-  [23.1, 371.33, 31.73, 0.193, 0, 0, 0, 40.0, -40.48, 0.3002, -1.00755, -1.19056],
-  [23.4, 390.87, 45.82, 0.221, 0, 0, 0, 40.0, -31.09, -0.03236, -1.37926, -0.89384],
-  [23.7, 424.24, 57.34, 0.249, 0, 0, 0, 40.0, -3.85, -0.30723, -1.69442, -0.32452],
-  [24.0, 437.03, 58.5, 0.277, 0, 0, 0, 40.0, -0.0, -0.42655, -1.8454, -0.13884],
-  [24.3, 438.3, 58.46, 0.306, 0, 0, 0, 40.0, 0.0, -0.52289, -1.99604, -0.13805],
-  [24.6, 437.41, 58.23, 0.334, 0, 0, 0, 40.0, 0.02, -0.6244, -2.15473, -0.17725],
-  [24.9, 433.62, 57.58, 0.362, 0, 0, 0, 40.0, 0.06, -0.7271, -2.30896, -0.28288],
-  [25.2, 427.08, 55.64, 0.39, 0, 0, 0, 40.0, -0.08, -0.8407, -2.42825, -0.47932],
-  [25.5, 418.02, 50.86, 0.417, 0, 0, 0, 40.0, -0.06, -0.98005, -2.45513, -0.81836],
-  [25.8, 410.31, 42.25, 0.444, 0, 0, 0, 40.0, -0.04, -1.17396, -2.31304, -1.26317],
-  [26.1, 406.91, 32.52, 0.47, 0, 0, 0, 40.0, 0.03, -1.4144, -2.03993, -1.65328],
-  [26.4, 406.31, 25.18, 0.495, 0, 0, 0, 40.0, -0.0, -1.64697, -1.78886, -1.91075],
-  [26.7, 406.92, 19.8, 0.518, 0, 0, 0, 40.0, 0.0, -1.87502, -1.58198, -2.08315],
-  [27.0, 407.49, 16.12, 0.541, 0, 0, 0, 40.0, 0.0, -2.07313, -1.43268, -2.2232],
-  [27.3, 408.51, 14.64, 0.562, 0, 0, 0, 40.0, -0.23, -2.26021, -1.39157, -2.30971],
-  [27.6, 415.39, 23.21, 0.582, 0, 0, 0, 40.0, -2.94, -2.50096, -1.97066, -1.96421],
-  [27.9, 430.65, 40.43, 0.599, 0, 0, 0, 40.0, -9.56, -2.45853, -3.03093, -0.97325],
-  [28.2, 462.21, 57.54, 0.615, 0, 0, 0, 40.0, -18.15, -1.74043, -3.89346, 0.49731],
-  [28.5, 512.88, 59.87, 0.629, 0, 0, 0, 40.0, -14.51, -0.50773, -3.99548, 1.90764],
-  [28.8, 544.46, 48.62, 0.641, 0, 0, 0, 40.0, -6.45, 0.72984, -3.36263, 2.77449],
-  [29.1, 557.47, 37.3, 0.65, 0, 0, 0, 40.0, -2.68, 1.5212, -2.34757, 2.93362],
-  [29.4, 563.01, 29.99, 0.657, 0, 0, 0, 40.0, -0.69, 1.64104, -1.27364, 2.40007],
-  [29.7, 564.77, 26.88, 0.661, 0, 0, 0, 40.0, -0.06, 1.04884, -0.45858, 1.31882],
-  [30.0, 565.04, 26.08, 0.663, 0, 0, 0, 40.0, 0.02, 0.22889, -0.06365, 0.26548],
-  [30.3, 565.09, 26.0, 0.663, 0, 0, 0, 40.0, 0.0, -0.00251, -0.00025, 0.00217],
-  [30.6, 565.2, 26.0, 0.663, 0, 0, 0, 40.0, 0.0, -0.00423, 0.00018, 0.00111],
-  [30.9, 565.34, 26.0, 0.663, 0, 0, 0, 40.0, 0.0, -0.00032, 2e-05, 0.00026],
-  [31.2, 565.49, 26.0, 0.663, 0, 0, 0, 40.0, -0.0, -0.00026, 3e-05, -0.00035]
+  [18.9, 203.19, -23.73, -0.067, 0, 0, 0, 40.0, 0.0, 0.50309, 0.10959, -0.22002],
+  [19.0, 203.19, -23.73, -0.067, 0, 0, 0, 40.0, 0.0, 0.50309, 0.10959, -0.22002],
+  // (what it looks at from here to the act's end is a hair off the island's middle, as it was: the
+  // seam with the last act is the same picture with exactly this)
+  [27.0, 205.49, 26.0, 0.663, 0, 0, 0, 40.0, 0.0, -0.00026, 3e-05, -0.00035],
+  [31.2, 205.49, 26.0, 0.663, 0, 0, 0, 40.0, 0.0, -0.00026, 3e-05, -0.00035]
 ];
+
+/** The beat the flight leaves the wall, and the beats over which the island's shot takes it back. */
+export const P_VUELO = 19.0;
+export const P_ISLA: [number, number] = [28.7, 31.2];
+
+export interface TravesiaCosmos {
+  ruta: Ruta;
+  t: { primera: number; cumulo: number; sale: number; isla: number };
+}
+
+const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
+const D2R = THREE.MathUtils.degToRad;
+
+/**
+ * Type IV, the flight among our galaxies, composed (chasis/ruta.ts, CAMARA.md): one curve, one lens.
+ * From the wall where the bubbles touch, in past the first galaxy, close; once round the far side of
+ * the cluster along our filament, its galaxies turning by on the inside; and out the same way round,
+ * up to where the whole island is in the frame. The gaze goes from the wall to ahead, to the cluster
+ * while it goes round it and as it falls behind, and far out to the island's middle.
+ *
+ * @param g      our galaxies near the way (the act's `candidatas`)
+ * @param inicio where the shot at the wall has the camera, and what it looks at
+ * @param fin    where the island's shot has the camera (it looks at the island's middle, the origin)
+ */
+export function travesia(g: THREE.Vector3[], inicio: { pos: THREE.Vector3; mira: THREE.Vector3 }, fin: THREE.Vector3): TravesiaCosmos {
+  const haciaMira = inicio.mira.clone().sub(inicio.pos).normalize();
+  // The first galaxy, alone on the way in: under it, close.
+  const primera = g[10].clone().add(V(0.013, -0.026, 0));
+  const llega = primera.clone().sub(inicio.pos).normalize();
+  // The cluster: eight galaxies along our filament. Round its middle, level, a little lower as it goes.
+  const cumulo = [0, 1, 2, 3, 4, 6, 8, 9].reduce((c, i) => c.add(g[i]), V()).divideScalar(8);
+  const R = 0.095;
+  const enCumulo = (a: number, y: number) => cumulo.clone().add(V(R * Math.cos(D2R(a)), y, R * Math.sin(D2R(a))));
+  const puntos: [THREE.Vector3, string?][] = [
+    // Off the wall, straight at first along what it looks at.
+    [inicio.pos.clone(), 'inicio'],
+    [inicio.pos.clone().addScaledVector(haciaMira, 0.25)],
+    [primera.clone().addScaledVector(llega, -0.3)],
+    [primera.clone().addScaledVector(llega, -0.1)],
+    [primera, 'primera'],
+    // Once round the cluster's far side.
+    [enCumulo(-50, 0.06), 'cumulo'],
+    [enCumulo(-10, 0.04)],
+    [enCumulo(30, 0.02)],
+    [enCumulo(70, 0.0), 'lejos'],
+    [enCumulo(110, -0.02)],
+    [enCumulo(150, -0.03)],
+    [enCumulo(190, -0.025), 'sale'],
+    // Out the way it leaves the cluster, and up to the line the island is looked at along.
+    [cumulo.clone().add(V(-0.1, 0.0, -0.18))],
+    [cumulo.clone().add(V(-0.18, 0.09, -0.43))],
+    [fin.clone().multiplyScalar(0.22)],
+    [fin.clone().multiplyScalar(0.5)],
+    [fin.clone(), 'isla'],
+  ];
+  const tl = new Timeline();
+  tl.set({ gMuro: 1, gCum: 0, gIsla: 0, fov: 40, roll: 0 });
+  const r = ruta(tl, {
+    desde: P_VUELO,
+    parte: 1.6,
+    puntos,
+    dura: [
+      ['inicio', 'primera', 1.9],
+      ['primera', 'cumulo', 0.9],
+      ['cumulo', 'lejos', 1.8],
+      ['lejos', 'sale', 1.8],
+      ['sale', 'isla', 3.6],
+    ],
+    mundos: [0, 1, 3, 9, 4, 2, 8, 6, 10].map((i) => ({ pos: g[i], R: 0.012 })),
+    miradas: [
+      { pista: 'gMuro', a: inicio.mira },
+      { pista: 'gCum', a: cumulo },
+      { pista: 'gIsla', a: V() },
+    ],
+    decadas: true,
+    tope: 0.8,
+    alabeo: 6,
+  });
+  const t = { primera: r.en('primera'), cumulo: r.en('cumulo'), sale: r.en('sale'), isla: r.en('isla') };
+  const k = (p: number, v: Record<string, number>) => tl.keyAt(p, v);
+  // From the wall to ahead as it leaves; past the first galaxy, to the cluster while it goes round it.
+  // Leaving, the gaze stays on the cluster as it falls behind (the galaxies it was among, smaller and
+  // smaller, never an empty frame), and only far out, where the cluster and the island's middle are
+  // almost the same way, eases over to the middle.
+  k(P_VUELO, { gMuro: 1 });
+  k(P_VUELO + 1.6, { gMuro: 0 });
+  k(t.primera - 0.1, { gCum: 0 });
+  k(t.cumulo + 0.5, { gCum: 0.8 });
+  // (wholly on it before it is behind: turned only partly to something nearly behind, the gaze cannot
+  // tell which way round to go, and shakes)
+  k(t.sale - 1.0, { gCum: 0.8 });
+  k(t.sale - 0.2, { gCum: 1 });
+  k(t.sale + 1.6, { gIsla: 0 });
+  k(t.sale + 3.2, { gIsla: 1 });
+  return { ruta: r, t };
+}

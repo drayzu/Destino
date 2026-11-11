@@ -9,11 +9,11 @@ import { cuantas, enfocarMarcas, marcas, nombres, type Nombre } from '../../../e
 import { TEAL, potencia, anioEn } from '../../../estudios/remake';
 import { toma } from '../../../estudios/rig';
 import { montar, type Camino } from '../../../estudios/chispa';
-import { escribir, toma as plano } from '../../toma';
-import type { Acto, EscenaChasis, FrameActo } from '../../tipos';
+import { escribir, mezclar, toma as plano } from '../../toma';
+import type { Acto, EscenaChasis, FrameActo, PlanoCamara } from '../../tipos';
 import { COSTURA_MOVE, capaLuzSegura, costuraDatos, espiralHuida } from '../../../estudios/momentos-cosmos';
 import { V, HOR, AZ_LEJOS, OTRAS } from './mundo';
-import { TOMA_COSMOS, TOMA_COSMOS_MIRA } from './camara';
+import { P_ISLA, P_VUELO, TOMA_COSMOS, TOMA_COSMOS_MIRA, travesia } from './camara';
 
 /**
  * Scene 20 of ESCALETA.md, «Seis horas» (GUION.md, moments 47–51).
@@ -390,6 +390,20 @@ export const cosmos: EscenaChasis = {
     // (among the bubbles the old camera looked well away from the act's centre: there the shot says
     // what it looks at itself, so it never turns round a centre off the frame)
     escribir(tl, TOMA_COSMOS_MIRA);
+    // Type IV: the flight among our galaxies is one route (camara.ts), from the shot at the wall to the
+    // shot of the whole island, each handed over once.
+    const enToma: PlanoCamara = { pos: V(), quat: new THREE.Quaternion(), fov: 40, dist: 1, lw: 0 };
+    const enRuta: PlanoCamara = { pos: V(), quat: new THREE.Quaternion(), fov: 40, dist: 1, lw: 0 };
+    /** «La prisa»: from the beat the camera lets go of its ride to the beat it has come to rest. */
+    const PR0 = 8.9;
+    const PR1 = 13.7;
+    const guiaA = V();
+    const guiaB = V();
+    const vueloIV = travesia(
+      candidatas,
+      { pos: plano(tl, P_VUELO, null, enToma).pos.clone(), mira: V(tl.get('cx', P_VUELO), tl.get('cy', P_VUELO), tl.get('cz', P_VUELO)) },
+      plano(tl, P_ISLA[1], null, enToma).pos.clone(),
+    );
     return {
       id: 'cosmos',
       tl,
@@ -402,6 +416,21 @@ export const cosmos: EscenaChasis = {
       salida: { pos: V(), escala: 0.0025 },
       camara(p, ch, out) {
         plano(tl, p, ch, out);
+        // «La prisa»: once the galaxy it chased is lost, the camera lets go and falls straight back,
+        // the way it looks, through home and out the far side (the written keys whipped the gaze
+        // round and back through black frames: 165° a beat, twice). From the ride as it eases to a
+        // stop to the shot it comes to rest in, once.
+        if (p > PR0 && p < PR1) {
+          const pa = PR0 + 0.6 * (1 - Math.exp(-(p - PR0) / 0.6));
+          const pb = PR1 - 0.7 * (1 - Math.exp(-(PR1 - p) / 0.7));
+          const ra = rutaEn(pa);
+          plano(tl, pa, ra.caminoCh(ra.prog, guiaA), out);
+          const rb = rutaEn(pb);
+          plano(tl, pb, rb.caminoCh(rb.prog, guiaB), enToma);
+          mezclar(out, enToma, Math.pow(THREE.MathUtils.smootherstep(p, PR0, PR1), 1.5), out);
+        }
+        const w = Math.min(THREE.MathUtils.smootherstep(p, P_VUELO, P_VUELO + 2.5), 1 - THREE.MathUtils.smootherstep(p, P_ISLA[0], P_ISLA[1]));
+        if (w > 0) mezclar(out, vueloIV.ruta.camara(Math.max(p, P_VUELO), enRuta), w, out);
       },
       guia(p, out) {
         const r = rutaEn(p);

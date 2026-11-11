@@ -2,7 +2,7 @@
 
 *10 de noviembre de 2026. Rama `camara-nueva` (sale de `sin-chispa`; `main` y `sin-chispa` no se tocan). Este documento manda sobre la cámara: reemplaza la parte de cámara de DIRECCION.md. Los momentos, su orden, los textos y lo que se ve en cada mundo no cambian.*
 
-**Estado:** el piloto (el sistema solar, 117,5–165,7) está hecho y es el ejemplo a copiar. La **galaxia** (268,3–343,5) también está hecha: es el ejemplo de un viaje que cruza muchas escalas (`decadas`). **Mercurio** está hecho hasta que el río entra al enjambre (165,7–~181; la órbita dentro del enjambre es de la sesión del Sol). **La Tierra con el final de Despierta** (68–117,5) está hecha: es el ejemplo de un viaje que baja hasta metros sobre la Tierra y vuelve a subir (marcas en el suelo, ver su sección). **La Apertura** (12–52,6) y **Mente** (0–12) también: todo 0–117,5 está hecho, lista para la primera revisión de Diego. El resto de los actos está **por hacer**, uno por sesión, según el guion de abajo. Las decisiones marcadas **«decide Diego»** no se implementan hasta que él las apruebe.
+**Estado:** el piloto (el sistema solar, 117,5–165,7) está hecho y es el ejemplo a copiar. La **galaxia** (268,3–343,5) también está hecha: es el ejemplo de un viaje que cruza muchas escalas (`decadas`). **Mercurio** está hecho hasta que el río entra al enjambre (165,7–~181; la órbita dentro del enjambre es de la sesión del Sol). **La Tierra con el final de Despierta** (68–117,5) está hecha: es el ejemplo de un viaje que baja hasta metros sobre la Tierra y vuelve a subir (marcas en el suelo, ver su sección). **La Apertura** (12–52,6) y **Mente** (0–12) también: todo 0–117,5 está hecho, lista para la primera revisión de Diego. **La Vela** (217,7–268,3) y **el vuelo entre las galaxias del Cosmos** (389,9–402) se hicieron el 11 nov a pedido de Diego (ver sus secciones). El resto de los actos está **por hacer**, uno por sesión, según el guion de abajo. Las decisiones marcadas **«decide Diego»** no se implementan hasta que él las apruebe.
 
 ## Por qué se rehace
 
@@ -180,7 +180,19 @@ Para cada acto: **hoy** (lo que mide la guardia), **el viaje** (cómo va la cám
 - **El viaje:** se deja. Solo mirar su hoja y comprobar que la órbita va en un solo sentido y no repite encuadre.
 - **Pedido de Diego (10 nov):** la escena del Sol (la órbita dentro del enjambre desde ~176 en Mercurio, y este acto) es de las más importantes de la obra y hay que mejorarla: hoy el Sol queda muy escondido a la izquierda del cuadro. Tiene que ser el momento más inmersivo de todo el sistema solar, con el Sol bien presente. No resolverlo de pasada: es una sesión propia, con Diego mirando.
 
-### Vela (217,7–268,3) · momentos 33–37
+### Vela (217,7–268,3) · momentos 33–37 · **hecho (11 nov, falta que Diego lo vea)**
+
+- **Pedido de Diego (11 nov):** «en general la vela funciona», pero «da muchas vueltas»; que quede bien, sin rehacerla. Daba dos vueltas y media (media al llegar, una entera alrededor de la vela, y casi otra entre el mapa y la nave, cruzando su proa).
+- **Hecho:** sigue siendo una toma escrita ([vela/camara.ts](chasis/actos/vela/camara.ts), ahora con lo que mira en cada fila), sin `ruta`. Gira en un solo sentido todo el acto y **da una sola vuelta**:
+  - 0–5: desde el cuadro del Sol pasa junto al Sol y llega directo a **detrás de la vela**, junto al láser (el láser se enciende antes, en 0,6–1,6, para que sea la línea que se sigue). El lente va una vez de 34 a 48.
+  - 5–12: detrás de la vela, acercándose, mientras toma velocidad (el lente abre a 64: el efecto).
+  - 12–23: la vuelta alrededor de la vela (mirar a casa, y de nuevo adelante con Alfa Centauri). Es la misma de antes **en espejo** (az → −az, mx → −mx), para que termine del lado desde donde se ve la nave.
+  - 23–31,6: el mapa, del otro lado que el primer cuadro del acto (el Sol a la izquierda, Alfa Centauri a la derecha): ya no lo marca `repetido`.
+  - 31,6–50,6: baja del mapa **directo a la nave** que llega (su proa, de tres cuartos), la recorre por el costado de proa a popa, de cerca (ruedas, radiadores, motor), y se aleja una vez al último cuadro, que es el mismo de antes (la costura con la galaxia no cambió). Antes iba popa → proa → popa y cruzaba la proa.
+- **Revisado:** `tsc`, `guardias` (toda la obra), `destellos`, `ida-vuelta`, `direccion --imagen`: de 5 avisos queda 1 (cabeceo de 15° en 3 compases en 227,2: la deriva lenta detrás de la vela; no se ve como un cabeceo). Hojas: `vela-antes-1..2.jpg`, `vela-despues-1..2.jpg`.
+- **Pendiente, si Diego lo nota:** 243–244 casi vacío al salir al mapa y la nave como un punto en 250,5–252 (los dos ya estaban).
+
+Lo que decía esta sección antes (el plan original, más ambicioso; no se hizo así porque Diego pidió no rehacerla):
 
 - **Hoy:** el lente hace 34→60→46→65→50→34→40; cabeceo de 55° y zigzag de 61° en 221–222; en 247 vuelve al mismo plano general del principio (repetido).
 - **El viaje:** entra al haz y viaja en él hasta la vela; detrás de la vela a un quinto de la luz (aquí el lente abre **una vez**, es el efecto, y vuelve a 48° una vez); el eco lento; Alfa Centauri y la vela que se abre. La nave-mundo **llega a donde estamos**: no se sale al plano general para ir a buscarla. Se recorren sus ruedas, la pausa entre sus luces, y recién entonces el único alejamiento: la nave es un punto en la galaxia.
@@ -213,7 +225,16 @@ Para cada acto: **hoy** (lo que mide la guardia), **el viaje** (cómo va la cám
 - **El viaje:** hacia adentro en línea: atraviesa las cáscaras una por una sin desviarse, se queda entre dos, y la pausa en la red. Solo redibujar el tramo de 348–351.
 - **Entrega:** por semejanza.
 
-### Cosmos (370,9–410,9) · momentos 49–53
+### Cosmos (370,9–410,9) · momentos 49–53 · **el vuelo de Tipo IV hecho (389,9–402)**
+
+- **Pedido de Diego (11 nov):** «desde el 391 hay mucho temblor de cámara al ver las galaxias». Eran claves copiadas cada 0,3 compases de la vieja persecución (`TOMA_COSMOS_MIRA`): el camino pasaba dos veces por las mismas galaxias (de las 6 «elegidas» solo 4 eran distintas), el horizonte rodaba hasta 140°/compás y había cuadros vacíos (394, 399,5).
+- **Hecho:** una ruta ([cosmos/camara.ts](chasis/actos/cosmos/camara.ts), `travesia()`, `decadas`, lente 40): desde el plano del muro, pasa bajo la primera galaxia (la 10 de `candidatas`), **rodea una vez el cúmulo** de ocho galaxias de nuestro filamento por su lado lejano, mirándolo, y sale por el mismo sentido hasta el plano de la isla entera. Al salir la mirada **se queda en el cúmulo** mientras queda atrás (las galaxias se achican hasta ser parte de la isla) y solo lejos pasa al centro de la isla. Las dos galaxias de abajo (5 y 7) ya no se visitan: quedaban 0,25 más abajo y exigían picar casi en vertical.
+- **Lo que se aprendió:** girar la mirada **a medias** hacia algo que queda casi detrás la hace temblar (no sabe por qué lado ir): la pista tiene que estar en 1 antes de que eso quede atrás. Un camino que dobla 130° dentro de 0,1 unidades da un tirón de alabeo aunque la mirada se promedie: se rodea por fuera.
+- **Ojo:** las filas desde 31,2 tienen el azimut 360° menos (los mismos lugares) y lo que mira la cámara hasta el final del acto queda una pizca corrido del centro, como estaba: la costura con el Final calza con ese valor exacto.
+- **Revisado:** `guardias` (giro máximo del tramo 135 → 85°/compás, parejo), `destellos`, `ida-vuelta`. `direccion` marca en el tramo: zigzag en 390,3 y 393,7 (es la vuelta al cúmulo: un mundo rodeado una vez) y un cabeceo de 15° en 389 que es de la medida (la cámara ahí está quieta). Propuestos, no agregados a los aceptados. Hojas: `cosmos-antes-2.jpg`, `cosmos-despues-2.jpg`.
+- **«La prisa» (379,8–384,6), hecho el 11 nov:** al perder la galaxia, las claves copiadas daban un latigazo (la mirada giraba 165°/compás, paraba y volvía, por cuadros casi negros). Ahora la cámara suelta su montura y **cae derecho hacia atrás, por donde mira** (lo que el comentario del acto ya decía): en `camara()` de [cosmos/index.ts](chasis/actos/cosmos/index.ts) se pasa una vez (`PR0`–`PR1`) de la montura, que se va frenando, al plano donde queda en reposo. La galaxia perdida sigue en el cuadro como un punto rojo. Giro máximo 21°/compás. Hoja: `cosmos-antes-1.jpg`, `cosmos-despues-1.jpg`. Queda un aviso de cabeceo (24° en 380,3: el momento en que suelta).
+- **Estrella y Final (medidos el 11 nov, no se tocaron):** los dos se mueven parejo (giros lentos y en campana; nada tiembla). Lo que marca `direccion` ahí es el lente del Final (40→31→58→45→52→40) y cabeceos que son de la medida. Diego pidió arreglar lo que se mueve mal, no rehacer lo que funciona.
+- **Sigue por hacer, solo si Diego lo pide** (lo de abajo era el plan de rehacerlo entero):
 
 - **Hoy:** en *La prisa* la cámara va 3,2 veces su distancia y vuelve (380,2); zigzag de 58° (389,8); cabeceos en 381,7 y 397,5.
 - **El viaje:** sale disparado y **sigue siempre adelante**. En *La prisa* la cámara no retrocede: la galaxia de destino se aleja y enrojece sola mientras seguimos yendo. Las burbujas que chocan se ven al pasar. En Tipo IV, un vuelo largo entre las galaxias de la red. La isla se vacía alrededor.

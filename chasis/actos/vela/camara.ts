@@ -1,49 +1,78 @@
+import * as THREE from 'three';
+import { S0 } from './mundo';
 
+/**
+ * The camera of the sail's act (CAMARA.md). Diego, 11 Nov: it works, but it turned too many times
+ * (two and a half). Now it turns one way all through the act, and goes round only once:
+ *
+ * - In from the Sun's picture, past the Sun, straight to behind the sail (it no longer goes round
+ *   the sail on the way in), and stays behind it while it gains a fifth of the speed of light; the
+ *   lens goes once to the one it travels with, then opens for the effect.
+ * - Once round the sail: ahead of it looking back home («La luz es lenta»), and on round to behind it
+ *   again as Alpha Centauri comes up and the sail opens. (The turn that was, mirrored, so that it
+ *   ends on the side the ship is seen from.)
+ * - Out to the map on that same side (the Sun to the left, Alpha Centauri to the right); down from
+ *   the map straight to the ship as it arrives, at its bow; along its flank from bow to stern, close
+ *   (it no longer crosses its bow, nor goes stern, bow, stern); and back once to see it whole, where
+ *   the galaxy takes over.
+ */
 
-/** The act's shot: p, az, el, ld, lw, mx, my, fov, roll (viaje.transcribir, then by hand). */
+const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
+/** A place on the ship (along its spine, −0.5 stern … 0.5 bow), where it comes to rest. */
+const enNave = (z: number) => V(0, 0, z).applyAxisAngle(V(0, 1, 0), 0.15).add(V(0.9, 0.1, 0.8));
+/** The middle of the way between the two stars, as the map frames it. */
+const MEDIO = V(-1.5, -2.6, -29);
+const O = V();
+const entre = (a: THREE.Vector3, b: THREE.Vector3, k: number) => a.clone().lerp(b, k);
+const fila = (p: number, az: number, el: number, ld: number, fov: number, c: THREE.Vector3 = O, mx = 0, my = 0, roll = 0) => [p, az, el, ld, 0, mx, my, fov, roll, c.x, c.y, c.z];
+const PROA = enNave(0.5);
+
+/** The act's shot: p, az, el, ld, lw, mx, my, fov, roll, cx, cy, cz (what it looks at). */
 export const TOMA_VELA: number[][] = [
-  [0, 106.56, 30, 2.2, 0, -0.02, 0, 34, 0],
-  [1.2, 77.98, 25.4, 1.227, 0.4, -4, -0.3, 44, 0.15],
-  [2.4, 40.99, 19, -0.45, 0.45, -4, -0.09, 60, 0.01],
-  [3.0, 32, 14, -0.85, 0.3, -2, 0, 56, 0],
-  [3.6, 26.32, 11.49, -1.12, 0.05, 0, 0, 48, 0],
-  [4.8, 22.64, 10.52, -1.185, 0, -0.04, 0, 46.03, 0],
-  [6, 11.59, 9.67, -1.193, 0, -0.02, 0, 47.6, 0],
-  [7.2, -22.84, 8.75, -1.168, 0, 0, 0, 54.17, 0],
-  [8.4, -66.95, 7.84, -1.157, 0, 0, 0, 60.3, 0],
-  [9.6, -111.58, 6.9, -1.192, 0, -0.01, 0, 63.58, 0],
-  [10.8, -158.48, 6.24, -1.234, 0, 0, 0, 65.46, 0],
-  [12, -206.3, 7.09, -1.195, 0, -0.03, 0, 64.44, 0.01],
-  [13.2, -254.93, 10.73, -1.01, 0, -3.02, 0.05, 59.4, 0.01],
-  [14.4, -299.09, 14.94, -0.806, 0, -11.53, -1.78, 54.23, 0],
-  [15.6, -335.7, 18.54, -0.646, 0, -8.87, -5.59, 50.83, 0],
-  [16.8, -368.63, 21.24, -0.532, 0, 4.3, -8.03, 48.6, 0],
-  [18, -401.31, 21.59, -0.501, 0, 19.15, -8.04, 48.27, 0],
-  [19.2, -433.63, 20.21, -0.5, 0, 24.86, -4.56, 49.08, 0.01],
-  [20.4, -468.52, 18.52, -0.501, 0, 11.6, 0.17, 49.83, -0.01],
-  [21.6, -515.35, 17.22, -0.527, 0, 0.82, 0.17, 50, -0.01],
-  [22.8, -563.1, 16.28, -0.577, 0, 0.03, 0, 49.98, 0],
-  [24, -580.22, 16.36, -0.437, 0, 0, 0, 49.06, 0],
-  [25.2, -593.49, 18.02, 0.335, 0, 0, 0, 44.61, 0],
-  [26.4, -611.32, 20.35, 1.411, 0, 0.01, 0, 38.41, 0],
-  [27.6, -622.33, 21.78, 2.074, 0, 0.01, 0, 34.59, 0],
-  [28.8, -624.33, 22, 2.175, 0, -0.01, 0, 34.01, 0],
-  [30, -626.02, 22, 2.176, 0, 0, 0, 34, 0],
-  [31.2, -628.96, 21.95, 2.167, 0, 0, 0, 34.02, 0],
-  [32.4, -633.01, 20.98, 1.982, 0, 0, -0.01, 34.51, 0],
-  [33.6, -638.97, 17.95, 1.398, 0, -0.01, 0, 36.02, 0],
-  [34.8, -646.43, 14.05, 0.615, 0, 0, 0, 37.98, 0],
-  [36, -654.58, 11.04, -0.057, 0, -0.01, 0, 39.49, 0],
-  [37.2, -663.58, 10.78, -0.401, 0, -0.02, 0, 39.98, -0.01],
-  [38.4, -673.62, 13.71, -0.549, 0, -0.01, 0, 40.01, 0],
-  [39.6, -677.79, 16.77, -0.521, 0, 0.01, 0, 40.53, 0],
-  [40.8, -678.02, 18.98, -0.229, 0, 0, 0, 42.57, 0],
-  [42, -679.86, 19.77, -0.041, 0, -0.02, -0.01, 43.89, 0],
-  [43.2, -692.88, 18.66, -0.045, 0, -0.04, -0.03, 44, 0],
-  [44.4, -718.32, 16.43, -0.082, 0, -0.03, 0, 44, -0.01],
-  [45.6, -748.35, 14.05, -0.122, 0, -0.05, -0.01, 44, -0.01],
-  [46.8, -774.54, 12.43, -0.147, 0, -0.02, 0, 43.98, 0],
-  [48, -792.47, 12.29, -0.119, 0, -0.01, 0, 43.44, 0],
-  [49.2, -806.32, 13.16, -0.009, 0, 0.04, 0, 41.68, 0],
-  [50.6, -815, 14, 0.097, 0, -0.33, 0.23, 40, 0.14]
+  // From the Sun's picture, past the Sun, to behind the sail.
+  fila(0, 106.56, 30, 2.2, 34, S0, -0.02),
+  fila(1.2, 125, 24, 1.55, 38),
+  fila(2.4, 150, 17, 0.75, 43),
+  fila(3.6, 175, 12, -0.1, 47),
+  fila(4.8, 190, 10, -0.7, 48),
+  // Behind it, beside the beam, closing in as it gains its speed; the lens opens.
+  fila(6, 196, 9.2, -0.95, 48),
+  fila(7.2, 199, 8.6, -1.08, 51),
+  fila(8.4, 201.5, 8, -1.15, 56),
+  fila(9.6, 203.5, 7.5, -1.19, 61),
+  fila(10.8, 205, 7.2, -1.2, 64),
+  // Once round the sail (`mx`, `my`: the gaze leading the turn, between the sail and home).
+  fila(12, 206.3, 7.09, -1.195, 64.44),
+  fila(13.2, 254.93, 10.73, -1.01, 59.4, O, 3.02, 0.05),
+  fila(14.4, 299.09, 14.94, -0.806, 54.23, O, 11.53, -1.78),
+  fila(15.6, 335.7, 18.54, -0.646, 50.83, O, 8.87, -5.59),
+  fila(16.8, 368.63, 21.24, -0.532, 48.6, O, -4.3, -8.03),
+  fila(18, 401.31, 21.59, -0.501, 48.3, O, -19.15, -8.04),
+  fila(19.2, 433.63, 20.21, -0.5, 49, O, -24.86, -4.56),
+  fila(20.4, 468.52, 18.52, -0.501, 49.8, O, -11.6, 0.17),
+  fila(21.6, 515.35, 17.22, -0.527, 50, O, -0.82, 0.17),
+  fila(22.8, 563.1, 16.28, -0.577, 50),
+  // Out to the map: both stars and the way between them.
+  fila(24, 580.22, 16.36, -0.437, 49.06),
+  fila(25.2, 593.49, 18.02, 0.335, 44.61),
+  fila(26.4, 611.32, 20.35, 1.411, 38.41, entre(O, MEDIO, 0.04)),
+  fila(27.6, 622.33, 21.78, 2.074, 34.59, entre(O, MEDIO, 0.75)),
+  fila(28.8, 624.33, 22, 2.175, 34, MEDIO),
+  fila(30, 626.5, 22, 2.176, 34, MEDIO),
+  fila(31.6, 630, 22, 2.176, 34, MEDIO),
+  // Down from the map to where the ship arrives: its bow, three-quarters from ahead.
+  fila(32.8, 634, 21.5, 2.0, 34.5, entre(MEDIO, PROA, 0.35)),
+  fila(34.0, 641, 20.5, 1.3, 36, entre(MEDIO, PROA, 0.88)),
+  fila(35.2, 649, 19.5, 0.6, 38, PROA),
+  fila(36.4, 655, 19, 0.15, 39.5, PROA),
+  fila(37.6, 658, 19, -0.08, 40, PROA),
+  // Along its flank, close: the rings turning past, the radiators, the drive.
+  fila(39.6, 654, 17, -0.2, 40, enNave(0.38)),
+  fila(41.6, 646, 14.5, -0.36, 40, enNave(0.2)),
+  fila(43.6, 638, 12.5, -0.47, 40, enNave(0)),
+  fila(45.6, 630, 11.5, -0.5, 40, enNave(-0.22)),
+  fila(47.2, 625, 11.5, -0.42, 40, enNave(-0.4)),
+  // Back once, to see it whole from beside it: the galaxy takes over from here.
+  fila(49.0, 625, 13, -0.1, 40, enNave(-0.15)),
+  fila(50.6, 625, 14, 0.097, 40, enNave(0), -0.33, 0.23, 0.14),
 ];
