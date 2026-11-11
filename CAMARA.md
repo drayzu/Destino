@@ -2,7 +2,7 @@
 
 *10 de noviembre de 2026. Rama `camara-nueva` (sale de `sin-chispa`; `main` y `sin-chispa` no se tocan). Este documento manda sobre la cámara: reemplaza la parte de cámara de DIRECCION.md. Los momentos, su orden, los textos y lo que se ve en cada mundo no cambian.*
 
-**Estado:** el piloto (el sistema solar, 117,5–165,7) está hecho y es el ejemplo a copiar. La **galaxia** (268,3–343,5) también está hecha: es el ejemplo de un viaje que cruza muchas escalas (`decadas`). **Mercurio** está hecho hasta que el río entra al enjambre (165,7–~181; la órbita dentro del enjambre es de la sesión del Sol). **La Tierra con el final de Despierta** (68–117,5) está hecha: es el ejemplo de un viaje que baja hasta metros sobre la Tierra y vuelve a subir (marcas en el suelo, ver su sección). El resto de los actos está **por hacer**, uno por sesión, según el guion de abajo. Las decisiones marcadas **«decide Diego»** no se implementan hasta que él las apruebe.
+**Estado:** el piloto (el sistema solar, 117,5–165,7) está hecho y es el ejemplo a copiar. La **galaxia** (268,3–343,5) también está hecha: es el ejemplo de un viaje que cruza muchas escalas (`decadas`). **Mercurio** está hecho hasta que el río entra al enjambre (165,7–~181; la órbita dentro del enjambre es de la sesión del Sol). **La Tierra con el final de Despierta** (68–117,5) está hecha: es el ejemplo de un viaje que baja hasta metros sobre la Tierra y vuelve a subir (marcas en el suelo, ver su sección). **La Apertura** (12–52,6) y **Mente** (0–12) también: todo 0–117,5 está hecho, lista para la primera revisión de Diego. El resto de los actos está **por hacer**, uno por sesión, según el guion de abajo. Las decisiones marcadas **«decide Diego»** no se implementan hasta que él las apruebe.
 
 ## Por qué se rehace
 
@@ -75,21 +75,38 @@ Avisa de: `vaivén`, `repetido`, `lente`, `cabeceo`, `zigzag`, `ida-vuelta` y, c
 - **No hacer commits** si Diego no lo pide; nunca en `main` ni `sin-chispa`. Los commits no llevan firmas de Claude.
 - **No arreglar con parches**: si un tramo no funciona, se redibuja el camino de ese tramo; no se agregan claves para corregir encima.
 - **Un acto por sesión.** Terminar, revisar y reportar antes de empezar otro.
-- Falso positivo conocido: `destellos` marca **174,40** (el cruce de la malla de Mercurio; Diego lo miró y está bien), un cambio menor en 117,55, y **272,5–272,65** (la sonda toca la primera estrella de la burbuja y estalla en copias: es el momento).
+- Falso positivo conocido: `destellos` marca **174,40** (el cruce de la malla de Mercurio; Diego lo miró y está bien), un cambio menor en 117,55, el escalón de la costura Mente → Apertura en **12,00** (ver Mente), y **272,5–272,65** (la sonda toca la primera estrella de la burbuja y estalla en copias: es el momento).
 
 ## El guion de cámara, acto por acto
 
 Para cada acto: **hoy** (lo que mide la guardia), **el viaje** (cómo va la cámara nueva) y **entrega** (cómo pasa al siguiente). Los números de momento son los de DIRECCION.md. El orden de trabajo propuesto está al final.
 
-### Mente (0–12) · momentos 1–2
+### Mente (0–12) · momentos 1–2 · **hecho**
 
-- **Hoy:** el vuelo por los axones cambia de rumbo y vuelve (zigzag de 44° en 5,8): son los movimientos cortos y rápidos que Diego vio en 6,1. El camino pasa por cada neurona y por eso dobla en cada una.
+- **Hecho (11 nov):** una ruta ([mente/camara.ts](chasis/actos/mente/camara.ts), `travesia()`, `decadas`), lente 40 todo el acto (el del primer cuadro de la Apertura). Hojas: `mente-antes.jpg`, `mente-despues.jpg` y `mente-vuelo.jpg` (el vuelo, un cuadro cada 0,27 compases).
+  - 0–4: se acerca al punto mientras la red brota (como estaba).
+  - 4–9,5: pasa sobre el punto y sigue por la red en una curva de 15° (máximo 24° en 4 compases, con lo que la salida se anticipa en el borde). El ritmo sube parejo, de ~0,6 a ~3 por compás (un punto con nombre por neurona); se mide contra una marca al costado del punto (`ancla`), porque pasando a una décima del punto la ruta casi se detenía dos compases. Las neuronas se encienden al llegar a ellas: la guía va 0,3 compases adelante (no 0,8).
+  - El «túnel de puntos coral que te pasa rozando» (DIRECCION.md, 2) ahora es un tubo de puntos alrededor del camino (`index.ts`): una línea justo debajo de la cámara se veía como un gancho de luz quieto en el cuadro. Los axones de la cadena vieja quedan dibujados, como parte de la red.
+  - 9–12: sale en una espiral abierta subiendo un poco, y la mirada da la vuelta una vez, en más de 3 compases, **en dos tramos** (primero al flanco de la red a la izquierda, después al centro): mirar de una vez algo que queda casi detrás hace que la mirada cambie su manera de girar a mitad de camino y barra el cuadro (llegó a 209°/compás). El último tramo se aleja en línea recta desde el centro, para que el punto quede exacto en el centro en la costura (con la cámara moviéndose de lado al final, la mirada promediada lo dejaba 1° corrido: 19 px).
+- **Lo que se aprendió:** los puntos intermedios de un tramo recto final van en proporción a donde termina la curva anterior (uno fijo quedó detrás del siguiente y la cámara fue y volvió un poco: un tirón).
+- **Escalón en la costura con la Apertura (12,00, `destellos` 2,6):** ya estaba antes (2,62, la luz baja de 33,7 a 31,7 al cambiar de acto); la vieja cámara lo tapaba porque se alejaba de golpe justo antes. No es la cámara ni el brillo de la red (atenuarla baja los dos lados igual): viene de lo que el acto del Sol enciende en su primer cuadro. Anotado como falso positivo conocido (arriba). *Si Diego quiere borrarlo, es una sesión de contenido de esa costura.*
+- **Antes:** el vuelo por los axones cambiaba de rumbo y volvía (zigzag de 44° en 5,8): son los movimientos cortos y rápidos que Diego vio en 6,1. El camino pasaba por cada neurona y por eso doblaba en cada una.
 - **El viaje:** quieto frente al punto (0–4). Después, una sola curva amplia por dentro de la red: pasa **cerca** de las neuronas que se encienden, no **por** cada una; ningún cambio de rumbo de más de 25° en menos de 4 compases. Las neuronas se encienden cuando el camino pasa a su lado. Sale de la red acelerando, se da vuelta una vez (un giro largo, de 3 compases o más) y la ve entera, alejándose.
 - **Entrega:** por semejanza, como hoy (la red es un punto: el Sol en la galaxia).
 
-### Apertura (12–52,6) · momentos 3–10
+### Apertura (12–52,6) · momentos 3–10 · **hecho**
 
-- **Hoy:** la galaxia entera de lejos dos veces: en 21–29 (el título) y otra vez en 44–49 (el silencio), con una bajada a los planetas entre medio (vaivén de 3,9 décadas). Es la redundancia que Diego señaló en 23 y 48.
+- **Hecho (11 nov):** una ruta ([apertura/camara.ts](chasis/actos/apertura/camara.ts), `travesia()`, `decadas`), lente 40 → 48 una vez. Hojas: `apertura-antes-1..2.jpg` y `apertura-despues-1..2.jpg`.
+  - 3–4: retrocede desde el Sol mirándolo, un punto por compás a unos dos radios del frente de radio (más cerca, la cámara quedaba dentro de la burbuja, donde sus capas no se dibujan); el primer tramo es recto (ver abajo); rodea y sube hasta la galaxia entera. Se eligió **mirar a casa todo el camino** en vez de «mirando afuera, se da vuelta una vez»: el primer cuadro (la costura con Mente) mira al Sol, y mirar afuera eran dos medias vueltas. *Si Diego prefiere el «mirando afuera», hay que hablarlo.*
+  - 5: el único plano general, con el título, girando despacio en un solo sentido.
+  - 6–7: una sola curva hacia el vecindario, llegando nivelada por detrás del comienzo de la curva entre los sistemas; el vuelo entre ellos como estaba.
+  - 8: frena y retrocede mirando al Sol hasta 1.400 años luz, del lado de afuera de la galaxia y un poco sobre el disco: la gota diminuta junto al Sol, el bulbo en el horizonte detrás. La gota ahora se enciende atada a la ruta (`t.lejos`), cuando la cámara está a ~400 años luz (encendida al pasar a 100 años luz, llenaba el cuadro: así estaba también antes).
+  - 9: casi quieta en el disco; la ola cruza la banda (opción A).
+  - 10: se zambulle en el Sol, que ya está adelante.
+- **Aviso que queda, propuesto a Diego (no agregado a los aceptados):** vaivén en 22,8 (12 → 22,8 → 31,9). Es el arco del acto: del Sol a la galaxia entera y de vuelta al vecindario de los planetas, que está a 114 años luz del Sol (`P`, el borde de la burbuja). Para la guardia, a escala de galaxia eso siempre es «el mismo lugar». La bajada entra por otro lado y hacia otra cosa, como pide la regla 2.
+- **Lo que se aprendió:** el primer tramo de una ruta que empieza en el cuadro de una costura tiene que ir **en línea recta desde lo que se mira** (la ruta se mueve un poco antes de partir y la mirada se promedia: si se mueve de lado, lo mirado se corre del centro; aquí el Sol saltaba 18 px en la costura). Las pistas de contenido quedaron idénticas salvo `vaso` (comprobado compás por compás).
+- **Pendiente, si Diego lo nota:** 30–31 y 37–39 se ven tenues (dentro de la capa delgada del disco las estrellas vistas de canto se atenúan, por regla del contenido; la guardia de vacío no los marca).
+- **Antes:** la galaxia entera de lejos dos veces: en 21–29 (el título) y otra vez en 44–49 (el silencio), con una bajada a los planetas entre medio (vaivén de 3,9 décadas). Es la redundancia que Diego señaló en 23 y 48.
 - **El viaje:** una salida y una entrada.
   - 3–4: montado en el frente de radio, mirando afuera; se da vuelta una vez y retrocede sin parar hasta la galaxia entera.
   - 5: **el único plano general de la galaxia**, con el título.
@@ -212,8 +229,8 @@ Para cada acto: **hoy** (lo que mide la guardia), **el viaje** (cómo va la cám
 
 1. ~~**Mercurio**~~ (hecho hasta el enjambre; la órbita queda para la sesión del Sol).
 2. ~~**Tierra**, con el final de **Despierta** (70–74)~~ (hecho).
-3. **Apertura** (Diego ya decidió el momento 9: opción A).
-4. **Mente**.
+3. ~~**Apertura**~~ (hecho; el momento 9 con la opción A).
+4. ~~**Mente**~~ (hecho).
 5. ~~**Galaxia**~~ (hecho por Fable).
 6. **Vela**.
 7. **Final**, **Cosmos**, **Estrella**; **Sol** solo se mira.

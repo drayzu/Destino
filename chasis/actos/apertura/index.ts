@@ -6,10 +6,9 @@ import { lerp } from '../../../estudios/motor/math';
 import { ease } from '../../../estudios/comun';
 import { FONT, ink, VIOLETA, type Cuenta, type Rotulo } from '../../../estudios/placa';
 import { TEAL, potencia } from '../../../estudios/remake';
-import { mezclar, toma, vuelo } from '../../toma';
-import type { Camino } from '../../../estudios/chispa';
 import type { Acto, EscenaChasis, FrameActo } from '../../tipos';
 import { GLSL_PLANETAS, capaSegura, estrellasDatos, orbitasDatos, planetasDatos, sistemas } from '../../../estudios/momentos-apertura';
+import { travesia } from './camara';
 import { V, S, P, R_VOZ, galaxiaDatos, galaxiaBrillo, polvoDatos, localesDatos, vecinasDatos, vozDatos } from './mundo';
 
 /**
@@ -213,14 +212,14 @@ export const apertura: EscenaChasis = {
       const d = (st.planetas[0].R + st.planetas[1].R) / 2;
       st.c.copy(pase.getPointAt(f)).addScaledVector(ladoP, d).addScaledVector(n, ALTO_PASO * (i % 2 ? 1 : -1));
     });
-    // (an even pace along it: the scene's own easing brings it to rest; slowing it here as well let
-    // the camera, which rides a stretch of way behind, catch it up)
-    const camino: Camino = (sv, out) => {
-      if (sv <= 1) return out.copy(S).lerp(P, Math.max(sv, -0.3));
-      if (sv <= 2) return out.copy(pase.getPointAt(THREE.MathUtils.clamp(sv - 1, 0, 1)));
-      const t = Math.min(sv - 2, 1);
-      return out.copy(finPase).lerp(S, t);
-    };
+    // ---------------------------------------------------------------- the camera (camara.ts)
+    // One route, from the frame the act comes in on (the Sun, D_VOZ away, a 40° lens) to inside the
+    // yellow star's light. (Made before the moments: what lights as the camera gets somewhere is tied
+    // to it.)
+    /** How far from the Sun the act's first frame stands (the network's point is the Sun). */
+    const D_VOZ = 0.12 * R_VOZ;
+    const mia = travesia(D_VOZ, pase, ALTO_PASO * 0.5, sis.S.map((st) => st.c));
+    const laRuta = mia.ruta;
     // (the systems the spark flies past: their stars, their orbits, their planets)
     // (what goes right by the lens fades instead of filling the frame for an instant: a planet or a
     // star brushed past was a flash of light)
@@ -240,8 +239,6 @@ export const apertura: EscenaChasis = {
     // `az`, `el`, `ld`; the spark where `mx`, `my` put it on the screen. It comes in through the frame
     // (`cuadro`): its first picture keeps the contract (CONTRATO: the spark a degree under the middle,
     // a 40° lens), whatever came before.
-    /** How far from the Sun the camera waits for our radio's front. */
-    const D_VOZ = 0.12 * R_VOZ;
     const L_PASO = Math.log10(0.00042);
     tl.set({ ...C(S), az: -52, el: 10, ld: Math.log10(D_VOZ), lw: 0, mx: 0, my: 0, fov: 40, roll: 0, fp: 0, vu: 0, vm: 0, vh: ALTO_PASO * 0.5, tu: 0, cue: 0, voz: 0, vozOn: 1, cielo: 0.4, gal: 0.4, titulo: 0, vatios: 0, pla: 0, vaso: 0, ola: 0, olaOn: 0, solp: 0, luzSol: 0, velA: 0, sc: 0, on: 1, tit: 0, frenteV: 0, punto: 0, velo: 1, cerca: 1 });
 
@@ -253,20 +250,12 @@ export const apertura: EscenaChasis = {
     tl.with(5.0, { voz: 1, sc: 1 });
     luego(0.4, 3.0, { cielo: 1, gal: 1 });
     luego(2.5, 1.0, { frenteV: 1 });
-    luego(0, 3.0, { az: -20, el: 12, fov: 42 });
-    luego(3.0, 2.0, { az: 14, el: 16, ld: Math.log10(2.6 * R_VOZ) });
-    // (where the camera stands: at rest until the front comes, then on it, just outside)
-    for (let t = 0; t <= 3.0001; t += 0.25) {
-      const rf = 1.6 * R_VOZ * Math.min(1, tl.get('sc', t));
-      tl.keyAt(t, { ld: Math.log10(Math.hypot(D_VOZ, rf)) });
-    }
     tl.wait(5.0);
 
     // Then far back, the gaze on it: the galaxy, the bubble a point (a teal one beside the Sun).
     tl.label('cien').caption(4.6, 'Cien mil años luz', 'Pero la galaxia mide cien mil años luz. Toda nuestra voz cabe en un punto.');
     luego(0.9, 1.4, { punto: 1 });
-    luego(1.6, 2.6, { ...C(hacia(S, G, 0.55)) });
-    tl.to(4.6, { ld: 2.02, el: 56, az: 34 });
+    tl.wait(4.6);
 
     tl.label('luz').caption(4.6, 'Toda esa luz', 'Quien usara toda la luz de una galaxia sería de tipo III en la escala de Kardashev, que mide a una civilización por su energía: tipo I, la de un planeta; II, la de una estrella; III, la de una galaxia.');
     luego(0.5, 1.2, { titulo: 1 });
@@ -274,61 +263,16 @@ export const apertura: EscenaChasis = {
     luego(0.6, 3.4, { vatios: 1 });
     tl.with(1.0, { vozOn: 0 });
     luego(1.6, 1.6, { punto: 0 });
-    // (a slow swoop down over the galaxy as its light is named: from above to low over it, its arms
-    // foreshortened, its bulge glowing, always turning the same way)
-    tl.to(4.6, { ...C(G), ld: 1.94, el: 30, az: 64 });
+    tl.wait(4.6);
 
     tl.label('alguien').caption(3.8, '¿Hay alguien más?', 'Cientos de miles de millones de estrellas. Hasta donde sabemos, nadie usa su luz.');
-    // (what it looks at comes to the spark's neighbourhood while the camera is still far: coming down,
-    // it only comes closer)
-    // (still over the disc, the galaxy round its neighbourhood: the plunge into it is the next moment's,
-    // quick; a slow descent through the disc's haze was three beats of grey)
-    tl.to(3.8, { ...C(P), ld: 2.0, el: 36, az: 82 });
+    tl.wait(3.8);
 
-    // Down to the spark again, and it does not wait for the camera: it sets off as the camera comes
-    // down, and the camera falls in with it among the stars with planets. On the way the camera does
-    // not sit behind it: it swings round it, the systems sliding past one side and then the other.
+    // Down among the stars with planets, and along the bend that threads them (camara.ts).
     tl.label('planetas').caption(7.6, 'Planetas por todas partes', 'Y planetas no faltan: al menos uno por estrella. Muchos, donde podría haber agua.');
-    const L0 = tl.at('planetas');
-    // (the descent's distance flows from the galaxy view straight down, with no key where «alguien»
-    // ends: there the camera started to plunge at once)
-    luego(0, 1.6, { ld: -2.0, el: 10, az: 96 });
     luego(0.6, 1.6, { pla: 1 });
     luego(1.1, 6.5, { sc: 2 });
-    tl.keyAt(L0 + 2.9, { ...C(P) });
-    // (the plunge written as one curve with no step in its pace: high over the disc until a beat before,
-    // then down four powers of ten in a beat and a half, the pull growing and easing smoothly, through
-    // the disc's haze in a moment)
-    {
-      const t0 = L0 - 1.2;
-      const t1 = L0 + 1.6;
-      const l0 = tl.get('ld', t0);
-      tl.quitar(['ld'], t0, t1);
-      for (let t = t0; t <= t1 + 1e-9; t += 0.2) {
-        const x = (t - t0) / (t1 - t0);
-        tl.keyAt(+t.toFixed(3), { ld: l0 + (-2.0 - l0) * x * x * x * (x * (x * 6 - 15) + 10) });
-      }
-    }
-    // You fly in among them (`vuelo`, first person): along the one smooth bend that threads the five
-    // systems, their planets going by the lens, leaning as it bends; at its end the gaze settles on the
-    // last system's star, and the shot goes over to drawing back from it.
-    luego(1.1, 6.5, { vu: 1 });
-    luego(1.2, 1.3, { fp: 1 });
-    const ultima = sis.S[sis.S.length - 1].c;
-    tl.keyAt(L0 + 5.4, { ...C(ultima), vm: 0 }).keyAt(L0 + 7.6, { vm: 0.6 });
-    // (where the flight ends, for the shot that takes it over: round the last star)
-    const finVuelo = pase.getPointAt(1).add(V(0, ALTO_PASO * 0.5, 0)).sub(ultima);
-    let azAnt = THREE.MathUtils.radToDeg(Math.atan2(finVuelo.x, finVuelo.z));
-    tl.keyAt(L0 + 7.6, { az: azAnt, el: THREE.MathUtils.radToDeg(Math.asin(finVuelo.y / finVuelo.length())), ld: Math.log10(finVuelo.length()) });
     tl.wait(7.6);
-    // (from here to the leap, one slow turn round: the camera that will dive to the yellow star must
-    // stand on the line from the star through the resting spark; turning there at the last moment
-    // swung it half round in a beat)
-    const enS = finPase.clone().sub(S);
-    const azS0 = THREE.MathUtils.radToDeg(Math.atan2(enS.x, enS.z));
-    const azS = azS0 + 360 * Math.round((azAnt - 120 - azS0) / 360);
-    const elS = THREE.MathUtils.radToDeg(Math.asin(enS.y / enS.length()));
-    const giro = (k: number) => azAnt + (azS - azAnt) * k;
 
     // The glass of water: the drop of all we have listened to, the camera drawing back from the
     // resting spark as the stars round it multiply, until it is a speck in the sea of them.
@@ -337,23 +281,20 @@ export const apertura: EscenaChasis = {
     tl.label('escuchado').caption(4.8, 'Lo que hemos escuchado', 'Llevamos décadas escuchando. Es como sacar un vaso de agua del mar y decir que no hay peces.');
     // (the Sun is what it will look at; the gaze goes from the spark to it only once the camera is far
     // enough that the two are close in the frame, so the spark drifts a few degrees, no more)
-    tl.keyAt(tl.at('escuchado') + 2.6, { ...C(ultima) });
-    luego(0, 2.0, { fp: 0 });
     luego(0.2, 1.2, { pla: 0 });
-    luego(0.6, 1.4, { vaso: 1 });
-    luego(0.3, 1.8, { ld: -1.05, el: 14 });
-    luego(2.6, 2.2, { ...C(S) });
-    tl.to(4.8, { ld: 0.2, el: 16, az: giro(0.2) });
+    // (the drop comes on as the camera draws back far enough for it to be a speck by the Sun: on as it
+    // went by, it filled the frame)
+    luego(mia.t.lejos - 0.3 - tl.at('escuchado'), 1.2, { vaso: 1 });
+    tl.wait(4.8);
 
     // The silence: the wave of what should be there, and nothing; the spark flickers.
     tl.label('silencio').caption(5.0, 'El silencio', 'Una sola civilización habría tenido tiempo de llenar la galaxia miles de veces. ¿Dónde están todos?');
     luego(1.0, 1.4, { vaso: 0 });
-    luego(1.0, 1.8, { ...C(hacia(S, G, 0.6)) });
-    tl.to(2.6, { ld: 1.95, el: 52, az: giro(0.5) });
+    tl.wait(2.6);
     luego(-0.6, 0.4, { olaOn: 1 });
     luego(-0.4, 2.6, { ola: 1 });
     luego(1.0, 1.4, { tit: 1 });
-    tl.to(2.4, { az: giro(0.8) });
+    tl.wait(2.4);
     luego(-0.4, 1.0, { olaOn: 0, tit: 0 });
 
     // The leap: the spark dives to one yellow star, the camera behind it, and its light fills the frame.
@@ -363,32 +304,15 @@ export const apertura: EscenaChasis = {
     // camera comes into the disc, the nearest rushing past)
     tl.label('amarilla').caption(5.0, 'Una estrella amarilla', 'No lo sabemos. Pero podemos imaginar cómo crecería una, empezando por la nuestra.');
     luego(0.6, 2.4, { solp: 1 });
-    tl.with(1.2, { ...C(S) });
     luego(0.5, 0.7, { velo: 0, cerca: 0.15 });
     luego(1.7, 0.8, { velo: 1, cerca: 1 });
-    // (still well over the disc as it comes round, and down into it only as it closes in: low over it
-    // from afar, the haze of its stars went out at once)
-    tl.to(1.2, { el: 16, az: azS });
-    // (then one fall into it, faster and faster, decade after decade: it grows from a point to fill
-    // the frame, not a point for three beats and then all at once)
-    {
-      const b0 = tl.at('amarilla') + 1.2;
-      const b1 = tl.at('amarilla') + 5.0;
-      const ld0 = tl.get('ld', b0);
-      const ld1 = Math.log10(0.0055);
-      tl.quitar(['ld', 'el'], b0, b1 + 1);
-      for (let b = b0 + 0.25; b <= b1 + 1e-6; b += 0.25) {
-        const u = (b - b0) / (b1 - b0);
-        tl.keyAt(b, { ld: ld0 + (ld1 - ld0) * (u * u * (3 - 2 * u) * 0.35 + 0.65 * u ** 1.7), el: 16 + (elS + 6 - 16) * Math.min(1, u * 1.6) });
-      }
-    }
+    tl.wait(1.2);
     luego(2.8, 1.2, { luzSol: 1 });
     luego(1.6, 1.8, { velA: 0.42 });
     tl.to(3.8, { sc: 3 });
     tl.label('fin');
 
     const Pw = V();
-    const enOrbita = { pos: V(), quat: new THREE.Quaternion(), fov: 40, dist: 1, lw: 0 };
     return {
       id: 'apertura',
       tl,
@@ -401,17 +325,11 @@ export const apertura: EscenaChasis = {
       costura: 'cuadro',
       entrada: { pos: S.clone(), escala: D_VOZ },
       guia(p, out) {
-        camino(tl.get('sc', p), out);
+        laRuta.lugar(p + 0.8, out);
         return true;
       },
       camara(p, _ch, out) {
-        const fp = tl.get('fp', p);
-        if (fp <= 0) {
-          toma(tl, p, null, out);
-          return;
-        }
-        vuelo(tl, p, pase, out, { adelante: 0.06, alabeo: 22 });
-        if (fp < 1) mezclar(toma(tl, p, null, enOrbita), out, fp, out);
+        laRuta.camara(p, out);
       },
       // (the yellow star's light fills the frame at the end: the next act starts inside it)
       tapa(p) {

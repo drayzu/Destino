@@ -3,10 +3,9 @@ import { Timeline } from '../../../estudios/timeline';
 import { enfocar, materia, type Nube } from '../../../estudios/motor/materia';
 import type { Rotulo } from '../../../estudios/placa';
 import { puntoTu } from '../../../estudios/remake';
-import type { Camino } from '../../../estudios/chispa';
 import type { Acto, EscenaChasis, FrameActo } from '../../tipos';
-import { mezclar, toma, vuelo } from '../../toma';
 import { V, CORAL, Neurona, bosque, axon } from './mundo';
+import { LEJOS, travesia } from './camara';
 
 /**
  * The opening of GUION.md v2, moments 1–2: «Un pensamiento» and «Se apaga contigo».
@@ -88,11 +87,29 @@ export const mente: EscenaChasis = {
       const vecina = neuronas.filter((m) => m !== ne).sort((x, y) => x.c.distanceTo(ne.c) - y.c.distanceTo(ne.c))[1 + Math.floor(r() * 2)];
       pintarAxon(axon(ne.c, vecina.c, r), 0.12);
     }
-    const camino: Camino = (s, out) => ruta.getPointAt(THREE.MathUtils.clamp(s, 0, 1), out);
-    /** s as you leave the last neuron. */
-    const sSale = uNodo(cadena.length - 1);
-    /** What you look at as you leave: «tú», where it began, in the middle of the network. */
-    const medio = V();
+    // The camera (camara.ts): one route; and the axon you run along, drawn round its way through the
+    // network: a tunnel of coral points that brush past (a line just under the camera stood still in
+    // the frame, a hook of light).
+    const mia = travesia();
+    const laRuta = mia.ruta;
+    {
+      const cv = mia.dentro;
+      const n = Math.round(cv.getLength() * 420);
+      const tg = V();
+      const e1 = V();
+      const e2 = V();
+      for (let i = 0; i < n; i++) {
+        const u = r();
+        const c = cv.getPointAt(u);
+        cv.getTangentAt(u, tg);
+        e1.set(0, 1, 0).cross(tg).normalize();
+        e2.copy(tg).cross(e1).normalize();
+        const a = r() * Math.PI * 2;
+        const q = 0.05 + 0.04 * r();
+        c.addScaledVector(e1, Math.cos(a) * q).addScaledVector(e2, Math.sin(a) * q);
+        b.push(c.x, c.y, c.z, CORAL, 0.006, 0.22, { kind: 2 });
+      }
+    }
 
     const red = add(
       materia(b.data(), {
@@ -138,11 +155,10 @@ export const mente: EscenaChasis = {
     tl.label('pensamiento').caption(4.0, 'Un pensamiento', 'Estás pensando. Eso cuesta unos veinte vatios.');
     luego(0.5, 1.4, { cue: 0 });
     luego(1.0, 3.0, { red: 1, brota: 7 });
-    tl.to(4.0, { ld: -0.4, az: 34, el: 12 });
+    tl.wait(4.0);
 
     tl.label('apaga').caption(6.4, 'Se apaga contigo', 'Ese pensamiento vive en ti, y se apaga contigo. A menos que algo lo lleve más lejos.');
-    luego(0.2, 1.4, { fp: 1, tu: 0 });
-    luego(0.4, 1.0, { vh: 0.035 });
+    luego(0.2, 1.4, { tu: 0 });
     // (the network lights further out as you go through it: lit only round «tú», the way out was dark)
     luego(1.6, 4.4, { brota: 16 });
     luego(1.2, 2.4, { vel: 0.15 });
@@ -150,37 +166,8 @@ export const mente: EscenaChasis = {
     tl.wait(6.4);
     tl.label('fuera');
     tl.wait(1.6);
-    // The pace, written as a curve with no step in it (keys every tenth of a beat): from rest at «tú»,
-    // faster and faster through the network (as t^2.2), and on out of it at the pace it had, easing.
-    const a = tl.at('apaga') + 0.2;
-    const f = tl.at('fuera') - 0.6;
-    const fin = f + 1.6;
-    const v0 = (sSale * 1.5) / (f - a);
-    const sc = (t: number) => {
-      if (t <= f) return sSale * (Math.max(0, t - a) / (f - a)) ** 1.5;
-      // (a cubic from the network's pace to rest at the way's end)
-      const T = fin - f;
-      const x = Math.min(1, (t - f) / T);
-      const x2 = x * x;
-      const x3 = x2 * x;
-      return sSale * (2 * x3 - 3 * x2 + 1) + T * v0 * (x3 - 2 * x2 + x) + (-2 * x3 + 3 * x2);
-    };
-    for (let t = a; t <= fin + 1e-9; t += 0.1) tl.keyAt(+t.toFixed(3), { sc: sc(t) });
-    // As you leave you turn round to the network (the gaze onto its middle), and the camera goes over
-    // to drawing back from it, in powers of ten, until it is a point (the next act's Sun takes it there).
-    const tVuelta = f + 1.3;
-    const lugar = ruta.getPointAt(sc(tVuelta)).add(V(0, 0.035, 0)).sub(medio);
-    const az0 = THREE.MathUtils.radToDeg(Math.atan2(lugar.x, lugar.z));
-    const el0 = THREE.MathUtils.radToDeg(Math.asin(lugar.y / lugar.length()));
-    // (the turn an even one, over two beats and more: written at an even pace, not eased at its ends)
-    // (the gaze settles on the network's middle as it leaves)
-    tl.keyAt(f - 0.8, { vm: 0, cx: medio.x, cy: medio.y, cz: medio.z }).keyAt(f + 0.8, { vm: 0.85 }).keyAt(tVuelta + 0.2, { vm: 1 });
-    tl.keyAt(f + 0.7, { fp: 1 }).keyAt(tVuelta, { az: az0, el: el0, ld: Math.log10(lugar.length()) });
-    tl.keyAt(tVuelta + 0.6, { fp: 0 });
-    tl.keyAt(tl.length, { az: az0 + 8, el: el0 + 4, ld: Math.log10(90) });
     luego(-1.5, 1.4, { red: 0.9 });
 
-    const enOrbita = { pos: V(), quat: new THREE.Quaternion(), fov: 40, dist: 1, lw: 0 };
     const grupo = root as THREE.Group;
     return {
       id: 'mente',
@@ -189,22 +176,17 @@ export const mente: EscenaChasis = {
       cerca: 1e-4,
       lejos: 400,
       // (it ends looking at «tú», the network's middle, from 90 away: a point; the next act's Sun)
-      salida: { pos: V(), escala: 90 },
+      salida: { pos: V(), escala: LEJOS },
       film: { strength: 0.75, radius: 0.6, threshold: 0.45, exposure: 1.1 },
       presencias: ['red', 'tu', 'cue', 'on'],
       // (where you are: what warms the neurons as you pass)
       guia(p, out) {
-        camino(tl.get('sc', p), out);
+        // (just ahead of the camera: each neuron warms as you reach it, not a few steps before)
+        laRuta.lugar(p + 0.3, out);
         return true;
       },
       camara(p, _ch, out) {
-        const fp = tl.get('fp', p);
-        if (fp <= 0) {
-          toma(tl, p, null, out);
-          return;
-        }
-        vuelo(tl, p, ruta, out, { pista: 'sc', adelante: 0.08, alabeo: 20 });
-        if (fp < 1) mezclar(toma(tl, p, null, enOrbita), out, fp, out);
+        laRuta.camara(p, out);
       },
       escalera: false,
       cuenta() {
