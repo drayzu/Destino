@@ -7,10 +7,10 @@ import { angulos, toma } from '../../../estudios/rig';
 import { type Camino } from '../../../estudios/chispa';
 import { LEJOS, enjambreNube } from '../mercurio';
 import type { Rotulo } from '../../../estudios/placa';
-import { escribir, toma as plano } from '../../toma';
+import { toma as plano } from '../../toma';
 import type { Acto, EscenaChasis, FrameActo } from '../../tipos';
 import { V, Y, EMPUJE, DESFASE, chorrosDatos, anillosDatos, espejoMalla, estelaDatos } from './mundo';
-import { TOMA_SOL } from './camara';
+import { CAMARA_SOL, escribirCamara } from './camara';
 
 /**
  * Scene 13 of ESCALETA.md, «El Sol trabajado» (GUION.md, moments 29–31). Same frame as Mercury's
@@ -118,7 +118,7 @@ export const solTrabajado: EscenaChasis = {
     tl.keyAt(0, { on: 1 });
     // The shots (chasis/toma.ts): out of Mercury's last picture, round the Sun with the spark as it
     // circles it (the gaze on the spark, the Sun beside it), and back out to the whole Sun as it moves.
-    escribir(tl, TOMA_SOL);
+    escribirCamara(tl, CAMARA_SOL);
     return {
       id: 'sol',
       tl,

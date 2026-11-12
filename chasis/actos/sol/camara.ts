@@ -1,23 +1,53 @@
+import type { Timeline } from '../../../estudios/timeline';
 
-
-/** The act's shot: p, az, el, ld, lw, mx, my, fov, roll (viaje.transcribir, then by hand). */
-export const TOMA_SOL: number[][] = [
-  [0, -43.4486, 19.254, 2.2267, 0, -0.0261, 0.0454, 30, 0.1422],
-  [1.2, -26.85, 19.39, 1.847, 0.164, -6.94, -1.25, 32.42, 0.68],
-  [2.4, 26.08, 21.84, 1.1, 0.576, -16.52, -4.4, 37.15, 3.02],
-  [3.6, 94.17, 23.69, 0.715, 0.923, -17.07, -6.87, 39.71, 1.53],
-  [4.8, 135.3, 26.52, 0.646, 0.999, -18.19, -9.68, 40, 0.04],
-  [6, 164.45, 31, 0.631, 1, -18.98, -12.29, 40, -0.01],
-  [7.2, 192.48, 33.83, 0.629, 1, -19.14, -13.29, 40, 0],
-  [8.4, 218.62, 33.31, 0.648, 1, -18.32, -13.27, 40, 0.01],
-  [9.6, 242.81, 29.3, 0.694, 1, -16.35, -11.76, 40, 0.02],
-  [10.8, 266.59, 23.52, 0.761, 1, -13.87, -8.23, 40, 0],
-  [12, 291.02, 17.95, 0.833, 1, -11.65, -4.77, 40, 0.01],
-  [13.2, 316.33, 13.9, 0.897, 1, -10, -2.58, 40, 0.01],
-  [14.4, 342.46, 11.95, 0.936, 1, -9.06, -1.77, 39.99, 0.01],
-  [15.6, 366.44, 12.72, 0.968, 0.963, -9.36, -1.72, 39.69, 0.53],
-  [16.8, 379.41, 17, 1.158, 0.724, -10.37, -0.02, 38.48, 2.06],
-  [18, 401.35, 22.35, 1.579, 0.337, -5.63, 2, 36.69, 1.01],
-  [19.2, 438.31, 27.81, 2.009, 0.059, -0.67, 0.76, 35.03, 0.06],
-  [20.6, 466.55, 30, 2.2, 0, -0.02, 0, 34, 0]
+/**
+ * The camera of the Sun's act (CAMARA.md, «Sol»; Diego, 11 Nov: one of the work's main scenes, the
+ * Sun has to be present). A shot round the Sun (chasis/toma.ts), which it now goes into: before, it
+ * stayed outside the swarm all the act, where the Sun is a dim ember behind its collectors.
+ *
+ * - In (0–3.4): from Mercury's last picture straight down to the swarm.
+ * - Into the light (3.4–5): through the wall of collectors; inside, the Sun blazes. The gaze lifts
+ *   off its middle to its northern horizon: the Sun is the ground now, and over that horizon the jet
+ *   off its pole stands like a pillar.
+ * - Low over the Sun towards its pole (5–7.4), the pillar growing ahead. (Never nearer the jet's
+ *   axis than a solar radius: inside its plume the grains burn the whole frame white.)
+ * - Round the pole, beside its pillar rather than over it (from above, near its base, it burns white), and up (7.4–10), the pillar ahead all the while, north always up (turning the
+ *   gaze's heading here rolled the picture 30°); out of the swarm before the mirror lights, so that it
+ *   lights as a dome beyond the whole Sun (from inside the jet's plume it was a white blur).
+ * - Back to beside it (10–15): the Sun moves away from its mirror, its thread behind it.
+ * - On round and out (15–20.6) to the act's last picture (the sail's act starts on it: unchanged).
+ *
+ * Rows: p, az, el, ld (log10 of the distance to the Sun's middle, which the act moves), pitch (−90:
+ * at the Sun's middle; nearer 0: towards its horizon), yaw (90: north up; less: the gaze turned to
+ * the east, the way it goes round), fov, mx, my, roll. It goes round one way (az only falls).
+ */
+export const CAMARA_SOL: number[][] = [
+  [0, -43.4486, 19.254, 2.2267, -90, 90, 30, -0.0261, 0.0454, 0.1422],
+  [1.4, -43.5, 18.8, 1.5, -90, 90, 33, 0, 0, 0],
+  [2.6, -43.8, 18.3, 0.85, -90, 90, 38, 0, 0, 0],
+  [3.4, -44.5, 18, 0.52, -85, 90, 43, 0, 0, 0],
+  [4.2, -46, 20, 0.33, -68, 90, 46, 0, 0, 0],
+  [5.0, -48, 28, 0.28, -54, 90, 48, 0, 0, 0],
+  [5.8, -51, 38, 0.275, -51, 90, 48, 0, 0, 0],
+  [6.6, -56, 45, 0.29, -52, 90, 48, 0, 0, 0],
+  [7.4, -65, 48, 0.36, -59, 90, 48, 0, 0, 0],
+  [8.2, -80, 49, 0.48, -68, 90, 47, 0, 0, 0],
+  [9.0, -97, 48, 0.62, -77, 90, 46, 0, 0, 0],
+  [9.8, -113, 45, 0.76, -84, 90, 45, 0, 0, 0],
+  [10.8, -130, 39, 0.9, -89, 90, 44, 0, 0, 0],
+  [11.8, -146, 30, 1.0, -90, 90, 43, 0, 0, 0],
+  [13.0, -160, 22, 1.08, -90, 90, 40, 0, 0, 0],
+  [15.0, -172, 18, 1.15, -90, 90, 39, 0, 0, 0],
+  [16.6, -195, 20, 1.45, -90, 90, 37.5, 0, 0, 0],
+  [18.2, -228, 25, 1.85, -90, 90, 36, 0, 0, 0],
+  [19.6, -248, 29, 2.12, -90, 90, 34.5, 0, 0, 0],
+  [20.6, -253.45, 30, 2.2, -90, 90, 34, -0.02, 0, 0],
 ];
+
+const PISTAS = ['az', 'el', 'ld', 'pitch', 'yaw', 'fov', 'mx', 'my', 'roll'] as const;
+
+/** Writes the act's camera over whatever keys those tracks had (and rides no guide: `lw` 0). */
+export function escribirCamara(tl: Timeline, filas: readonly (readonly number[])[]) {
+  tl.quitar([...PISTAS, 'lw'], filas[0][0], filas[filas.length - 1][0]);
+  for (const f of filas) tl.keyAt(f[0], { ...Object.fromEntries(PISTAS.map((k, j) => [k, f[j + 1]])), lw: 0 });
+}

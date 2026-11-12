@@ -12,7 +12,8 @@ import { CONTRATO, mezclar, toma as plano } from '../../toma';
 import type { Acto, EscenaChasis, FrameActo, PlanoCamara } from '../../tipos';
 import { vueloInterior } from '../../../estudios/vuelo';
 import { V, Y, LENTE, LEJOS, rigDe, rielDatos, CADENCIA, rielMalla, cargasDatos, rioDatos, enjambreNube, MINA } from './mundo';
-import { VUELO_MERCURIO, travesia, type TravesiaMercurio } from './camara';
+import { ORBITA_ENJAMBRE, VUELO_MERCURIO, travesia, type TravesiaMercurio } from './camara';
+import { CAMARA_SOL, escribirCamara } from '../sol/camara';
 import { travesia as travesiaSistema } from '../sistema/camara';
 
 /**
@@ -264,6 +265,16 @@ export const mercurio: EscenaChasis = {
       tl.keyAt(p, { az: a, el, ld, mx, my, fov });
     }
     tl.keyAt(tl.length, { az: -43.9 + 360 * Math.round((azM + 43.9) / 360), el: 19.6, ld: 2.22, mx: 0.4, my: -0.3, fov: 30 });
+    // Round the Sun inside the swarm and out (camara.ts): the shot goes round the Sun itself from the
+    // beat the route hands over, the Sun filling the left of the frame; its last picture is the act's.
+    {
+      const P0 = tl.at('pared');
+      const filas = ORBITA_ENJAMBRE.map(([b, az, el, ld, fov, mx]) => [P0 + b, az, el, ld, -90, 90, fov, mx, 0, 0]);
+      // (its last picture exactly the Sun's act's first: CAMARA_SOL[0], the same turn round)
+      const [, az0, el0, ld0, pi0, ya0, fov0, mx0, my0, ro0] = CAMARA_SOL[0];
+      const azFin = az0 + 360 * Math.round((filas[filas.length - 1][1] - az0) / 360);
+      escribirCamara(tl, [...filas, [tl.length, azFin, el0, ld0, pi0, ya0, fov0, mx0, my0, ro0]]);
+    }
     // First person (CAMARA.md, «Mercurio»): the system's flight goes on as one route (camara.ts), down
     // onto the rail, along the river of rock and into the swarm, where it meets the written orbit round
     // the Sun on its own way and gives the camera to it, once, over 2.5 beats.
@@ -356,7 +367,10 @@ export const mercurio: EscenaChasis = {
         solV.set(0, 0, 0).applyMatrix4(camera.matrixWorldInverse);
         mercV.copy(M).applyMatrix4(camera.matrixWorldInverse);
         enjambre.u.uOcc.value.set(solV.x, solV.y, solV.z, 1.0);
-        rio.u.uOcc.value.set(mercV.x, mercV.y, mercV.z, RM);
+        // (the river behind whichever world looks bigger: round the Sun in the swarm, the Sun; else its
+        // far end drew a line across the Sun's face)
+        if (1 / Math.max(solV.length(), 1e-6) > RM / Math.max(mercV.length(), 1e-6)) rio.u.uOcc.value.set(solV.x, solV.y, solV.z, 1.0);
+        else rio.u.uOcc.value.set(mercV.x, mercV.y, mercV.z, RM);
         riel.u.uOcc.value.set(mercV.x, mercV.y, mercV.z, RM * 0.998);
         rielM.u.uOcc.value.set(mercV.x, mercV.y, mercV.z, RM * 0.998);
         cargas.u.uOcc.value.set(mercV.x, mercV.y, mercV.z, RM * 0.998);

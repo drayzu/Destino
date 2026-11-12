@@ -132,3 +132,33 @@ export function travesia(llega: Travesia, orbita: (p: number) => THREE.Vector3, 
   k(t.orbita, { gS: 0.6 });
   return { ruta: r, t };
 }
+
+/**
+ * Round the Sun inside the swarm, and out (CAMARA.md, «Sol»; Diego: the Sun was hidden at the left
+ * edge of the frame). The old keys went round a point beside the Sun where the spark used to be,
+ * with the Sun 50° off the middle. Now the shot goes round the Sun itself (chasis/toma.ts), looking
+ * at its middle, which sits `mx` degrees left of the frame's middle: the Sun fills the left of the
+ * frame, its limb down the middle, the collectors crossing its face as the wall closes. It goes
+ * round once, the way the river brought it (az only grows), a little nearer at the middle of the
+ * turn (never inside the band the collectors fly in: from there the Sun's face is bare), then out through the wall as it closes: from outside, the Sun goes out behind it.
+ *
+ * Rows: beats after the moment «pared» starts, az, el, ld (log10 of the distance to the Sun's
+ * middle), fov, mx. The act adds its last picture (far away, where the Sun's act takes over).
+ */
+export const ORBITA_ENJAMBRE: number[][] = [
+  [3.6, 296, 4.5, 0.597, 48, -22],
+  [4, 305, 4.5, 0.577, 48, -23.5],
+  [4.8, 322, 5, 0.544, 49, -25],
+  [5.6, 341, 5.5, 0.521, 50, -25.5],
+  [6.4, 362, 6, 0.508, 51, -26],
+  [7.4, 392, 6, 0.498, 52, -26],
+  [8.6, 432, 5, 0.491, 52, -26],
+  [9.8, 472, 3.5, 0.494, 52, -25.5],
+  [10.8, 505, 3, 0.512, 51, -23],
+  [11.8, 535, 3.5, 0.568, 49, -15],
+  [12.6, 556, 5, 0.663, 47, -8],
+  [13.8, 585, 8, 0.903, 44, -2],
+  [15.2, 615, 11, 1.301, 40, 0],
+  [17.2, 648, 15, 1.778, 36, 0],
+  [19.2, 668, 18.5, 2.097, 32, 0]
+];
