@@ -17,6 +17,7 @@ import { lamina } from '../viaje/lamina';
 import { dibujarEstelas } from '../estudios/chispa';
 import { EXTRA } from '../viaje/textos';
 import { crearPelicula, FUNDIDO_MIN } from './pelicula';
+import { crearSonido, type Sonando } from './sonido';
 import { final } from './actos/final';
 import { cosmos } from './actos/cosmos';
 import { estrella } from './actos/estrella';
@@ -128,14 +129,10 @@ function setAutoplay(on: boolean) {
 }
 let plateOn = params.has('lamina');
 showToggle(plateBtn, plateOn);
-let told = 0;
-soundBtn.classList.add('is-soon');
-soundBtn.setAttribute('aria-disabled', 'true');
-soundBtn.querySelector('.chip-t')!.textContent = tx('Sonido · pronto');
+const sound = crearSonido();
 const toggleSound = () => {
-  soundBtn.classList.add('is-told');
-  clearTimeout(told);
-  told = window.setTimeout(() => soundBtn.classList.remove('is-told'), 1800);
+  showToggle(soundBtn, !sound.on);
+  void sound.toggle().then((on) => showToggle(soundBtn, on));
 };
 langBtn.querySelector('.chip-t')!.textContent = lang === 'en' ? 'Español' : 'English';
 langBtn.querySelector('.chip-k')!.textContent = lang === 'en' ? 'ES' : 'EN';
@@ -292,6 +289,17 @@ function medir(presupuesto: number) {
   scrollTo(0, pagina.yDe(target));
 }
 
+/** The scene the sound plays at film beat b: the moment there, or the one that just ended (the score names them in Spanish). */
+let losMomentos: ReturnType<typeof momentos> | null = null;
+function escenaEn(b: number) {
+  losMomentos ??= momentos().sort((x, y) => x.from - y.from);
+  let c: string | null = null;
+  for (const m of losMomentos) if (m.from <= b) c = m.name;
+  return c;
+}
+let sonoP = P;
+let paso = 0;
+
 let last = performance.now();
 let grabando = false;
 let medio: HTMLCanvasElement | undefined;
@@ -330,6 +338,13 @@ function frame(now: number) {
     if (!porCalentar.length) calentarListo();
   } else if (!ritmo && !grabando) medir(6);
   step(now, dt, P);
+  // The sound: the moment on screen and how fast the journey goes (a jump is not a push).
+  if (sound.on) {
+    const salto = Math.abs(P - sonoP) > 3;
+    paso = salto ? 0 : damp(paso, (P - sonoP) / Math.max(dt, 1e-3), 7, dt);
+    sound.update({ escena: escenaEn(P), ritmo: paso, salto, tiempo: now / 1000 });
+  }
+  sonoP = P;
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
@@ -464,6 +479,18 @@ const api = {
     return { px: Math.round(pagina!.alto), minutosAuto: +(s / 60).toFixed(1) };
   },
   /** Each act: its name, 1 (the way, as the studies had it), where it starts and how long it is, in beats. */
+  /** The moments the sound's score has no scene for. */
+  sinEscena: () => momentos().map((c) => c.name).filter((n) => !sound.tiene(n)),
+  /** The sound of a stretch at autoplay's pace, rendered offline into docs/sonido/<nombre>.wav. */
+  async sonar(desde = 0, hasta = TOTAL, nombre = 'viaje', v = 0.45) {
+    const fps = 15;
+    const cuadros: Sonando[] = [];
+    for (let b = desde, k = 0; b < hasta; b += v / fps, k++) cuadros.push({ escena: escenaEn(b), ritmo: v, salto: false, tiempo: k / fps });
+    await fetch(`/__guardar?f=docs/sonido/${nombre}.wav`, { method: 'POST', body: await sound.renderizar(cuadros, fps) });
+    return { segundos: cuadros.length / fps, archivo: `docs/sonido/${nombre}.wav` };
+  },
+  /** Every moment of the film: [act, beat it begins, beat it ends, name]. */
+  momentos: () => tramos.flatMap((t) => t.acto.tl.momentos.map((c) => [t.acto.id, +(c.from + t.inicio).toFixed(1), +(c.to + t.inicio).toFixed(1), c.name])),
   tramos: () => tramos.map((t) => [t.acto.id, 1, +t.inicio.toFixed(2), +t.largo.toFixed(2)]),
   etiquetas: () => tramos.map((t) => [t.acto.id, Object.fromEntries([...(t.acto.tl as unknown as { labels: Map<string, number> }).labels].map(([k, v]) => [k, +(v + t.inicio).toFixed(2)]))]),
   /**

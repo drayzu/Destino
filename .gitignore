@@ -17,3 +17,6 @@ tools/preview-readme.html
 # the chassis comparisons: frames regenerated with tools/referencia.mjs (the reference from remake 0de191a)
 docs/chasis/referencia/
 docs/chasis/nuevo/
+
+# the sound, rendered to be measured (api.sonar)
+docs/sonido/
