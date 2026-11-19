@@ -5,10 +5,11 @@ import '@fontsource-variable/geist-mono';
 import '../estudios/style.css';
 import '../viaje/chasis.css';
 import * as THREE from 'three';
-import { clamp, damp } from '../estudios/motor/math';
+import { clamp, damp, smoothstep } from '../estudios/motor/math';
 import { FONDOS } from '../estudios/motor/pantalla';
 import { createStage } from '../estudios/stage';
 import { cuenta, escalera, FONT, ink } from '../estudios/placa';
+import { ease } from '../estudios/comun';
 import { textoAnio } from '../estudios/remake';
 import { AJUSTE, Pagina, RES, cambio, ritmoDe, type Ritmo, type Vista } from '../viaje/ritmo';
 import { agregar, diccionario, lang, switchLang, tx } from '../src/i18n';
@@ -18,6 +19,7 @@ import { dibujarEstelas } from '../estudios/chispa';
 import { EXTRA } from '../viaje/textos';
 import { crearPelicula, FUNDIDO_MIN } from './pelicula';
 import { crearSonido, type Sonando } from './sonido';
+import { crearMarco } from '../src/marco/marco';
 import { final } from './actos/final';
 import { cosmos } from './actos/cosmos';
 import { estrella } from './actos/estrella';
@@ -36,7 +38,8 @@ import { mercurio } from './actos/mercurio';
  * chrome; the film itself (camera, acts) is pelicula.ts, a pure function of the beat.
  *
  * URL: ?p=beat (start there) &ver=beat (freeze) &cap=1600x900 (render at that size) &debug (leaves
- * `viaje` in the console, with the guards' measures) &marca (the beat counter; M toggles it).
+ * `viaje` in the console, with the guards' measures) &marca (the beat counter; M toggles it)
+ * &sonido (the sound button works: the rest of the series still holds its sound back, «pronto»).
  */
 
 const PX_PER_BEAT = 520;
@@ -98,7 +101,7 @@ void calentado.then(() => {
 let P = clamp(Number(params.get('p') ?? 0), 0, TOTAL);
 /** How fast the film follows the scroll (beats/s, the spring's speed) and its rate. */
 let V = 0;
-const RESORTE = 9;
+const RESORTE = 12;
 let target = P;
 let autoplay = false;
 const frozen: number | null = params.has('ver') ? Number(params.get('ver')) : null;
@@ -109,46 +112,46 @@ addEventListener('scroll', () => {
   target = clamp(pagina ? pagina.pDe(scrollY) : scrollY / PX_PER_BEAT, 0, TOTAL);
 });
 addEventListener('wheel', () => setAutoplay(false), { passive: true });
+// A tap on the frame's buttons is not a scroll (or tapping ▷ could never pause).
+addEventListener('touchstart', (ev) => !(ev.target as Element | null)?.closest?.('.marco-barra, .marco-fin, .marco-mapa') && setAutoplay(false), { passive: true });
 
 // ---------------------------------------------------------------- the chrome
-const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!;
-const playBtn = $<HTMLButtonElement>('#play');
-const soundBtn = $<HTMLButtonElement>('#sound');
-const plateBtn = $<HTMLButtonElement>('#plate');
-const langBtn = $<HTMLButtonElement>('#lang');
-const outroEl = $('#outro');
-const leer = $('#leer');
-const showToggle = (b: HTMLButtonElement, on: boolean) => {
-  b.classList.toggle('is-on', on);
-  b.setAttribute('aria-pressed', String(on));
-};
+// The brand, the buttons (A, S, I, F, L), the cue, the closing card and the map are the series' frame
+// (src/marco/, a copy of Horizontes/marco/src). The sound is not out yet in the rest of the series: its
+// button says «pronto» unless the URL asks for it (`&sonido`).
+const leer = document.querySelector<HTMLElement>('#leer')!;
 function setAutoplay(on: boolean) {
   autoplay = on;
-  showToggle(playBtn, on);
-  playBtn.querySelector('.chip-t')!.textContent = tx(on ? 'Pausa' : 'Reproducir');
 }
 let plateOn = params.has('lamina');
-showToggle(plateBtn, plateOn);
 const sound = crearSonido();
-const toggleSound = () => {
-  showToggle(soundBtn, !sound.on);
-  void sound.toggle().then((on) => showToggle(soundBtn, on));
-};
-langBtn.querySelector('.chip-t')!.textContent = lang === 'en' ? 'Español' : 'English';
-langBtn.querySelector('.chip-k')!.textContent = lang === 'en' ? 'ES' : 'EN';
-langBtn.addEventListener('click', switchLang);
-playBtn.addEventListener('click', () => setAutoplay(!autoplay));
-soundBtn.addEventListener('click', toggleSound);
-plateBtn.addEventListener('click', () => showToggle(plateBtn, (plateOn = !plateOn)));
+const conSonido = params.has('sonido');
+const marco = crearMarco({
+  obra: 'destino',
+  lang,
+  acciones: {
+    play: () => {
+      // (at the very end, ▷ starts the journey over)
+      if (!autoplay && target >= TOTAL - 0.05) irA(0);
+      setAutoplay(!autoplay);
+    },
+    lamina: () => (plateOn = !plateOn),
+    sonido: conSonido ? () => sound.toggle() : undefined,
+    idioma: switchLang,
+  },
+});
+marco.lamina(plateOn);
+/** The frame steps aside while the title is on (the opening draws it over the whole galaxy, the way it fades). */
+const tramoTitulo = tramos.find((t) => t.acto.id === 'apertura');
+function cromoEn(b: number) {
+  if (!tramoTitulo || b < tramoTitulo.inicio || b > tramoTitulo.inicio + tramoTitulo.largo) return 1;
+  const ti = tramoTitulo.acto.tl.get('titulo', b - tramoTitulo.inicio);
+  return 1 - ease(0, 0.6, ti) * (1 - ease(1.2, 1.9, ti));
+}
 let marcaOn = params.has('marca');
 addEventListener('keydown', (ev) => {
   if (ev.metaKey || ev.ctrlKey || ev.altKey || ev.target instanceof HTMLInputElement) return;
-  const k = ev.key.toLowerCase();
-  if (k === 'a') setAutoplay(!autoplay);
-  if (k === 's') toggleSound();
-  if (k === 'i') showToggle(plateBtn, (plateOn = !plateOn));
-  if (k === 'l') switchLang();
-  if (k === 'm') marcaOn = !marcaOn;
+  if (ev.key.toLowerCase() === 'm') marcaOn = !marcaOn;
 });
 // The beat counter is a field: click it, type a beat, Enter goes there.
 const marcaEl = document.createElement('input');
@@ -181,6 +184,8 @@ const calm = matchMedia('(prefers-reduced-motion: reduce)');
 
 // ---------------------------------------------------------------- a frame
 let leido = '';
+/** The closing card is up (the last act's `outro`). */
+let finAhora = false;
 /** One frame at film beat `at`, ambient time `now` (ms), step `dt` (s). */
 function step(now: number, dt: number, at: number) {
   const W = stage.W;
@@ -220,25 +225,21 @@ function step(now: number, dt: number, at: number) {
   dibujarEstelas(g, camera, W, H);
   g.save();
   acto.placa?.(g, f);
-  g.textBaseline = 'alphabetic';
-  g.shadowColor = 'rgba(0,0,0,0.8)';
-  g.shadowBlur = 10 * u;
-  g.font = FONT.serif(27 * u);
-  g.fillStyle = ink();
-  g.fillText('Destino', 40 * u, 54 * u);
   g.restore();
+  // (The brand, top left, is the frame's.) At the end the closing card is left alone.
   const c = acto.cuenta(p);
   const anio = acto.anio?.(p);
   if (c && anio != null) c.anio = textoAnio(anio);
   const rot = acto.rotulo(p);
-  cuenta(g, u, H, c, rot);
+  const kf = fixed ? 1 : 1 - marco.final;
+  cuenta(g, u, H, c && { ...c, a: (c.a ?? 1) * kf }, rot, kf);
   if (plateOn && rot) lamina(g, u, W, H, rot.name, 1);
   const dicho = rot ? `${tr(rot.name)}. ${tr(rot.fact)}` : '';
   if (dicho !== leido) {
     leido = dicho;
     leer.textContent = dicho;
   }
-  outroEl.classList.toggle('is-in', !fixed && (acto.outro?.(p) ?? 0) > 0.5);
+  finAhora = !fixed && (acto.outro?.(p) ?? 0) > 0.5;
   const verMarca = marcaOn && !fixed;
   marcaEl.style.display = verMarca ? 'block' : 'none';
   if (verMarca) {
@@ -247,7 +248,7 @@ function step(now: number, dt: number, at: number) {
     marcaEl.style.bottom = `${24 * u - 6}px`;
     if (document.activeElement !== marcaEl) marcaEl.value = at.toFixed(1);
   }
-  if (c && acto.escalera !== false) escalera(g, u, W, H, c.h, c.a ?? 1);
+  if (c && acto.escalera !== false) escalera(g, u, W, H, c.h, (c.a ?? 1) * kf * (fixed ? 1 : 1 - marco.reposo));
 }
 
 // ---------------------------------------------------------------- the pace (ritmo.ts)
@@ -327,7 +328,9 @@ function frame(now: number) {
     let siguiente = target + (x + k) * e;
     if (ritmo && pagina && !autoplay) {
       const lejos = Math.max(0, Math.abs(target - P) - 1.5);
-      const tope = pagina.en(ritmo.tope, P) * (1 + lejos * lejos * 0.6);
+      // (catching up when far behind: evenly, and at most twice as fast; it used to grow with the
+      // square of the distance, and a fast hand made the film surge, Diego, 18 Nov: «tambaleante»)
+      const tope = pagina.en(ritmo.tope, P) * Math.min(2, 1 + 0.3 * lejos);
       V = clamp(V, -tope, tope);
       siguiente = P + clamp(siguiente - P, -tope * dt, tope * dt);
     }
@@ -338,6 +341,7 @@ function frame(now: number) {
     if (!porCalentar.length) calentarListo();
   } else if (!ritmo && !grabando) medir(6);
   step(now, dt, P);
+  marco.update({ p: P / TOTAL, playing: autoplay, cromo: cromoEn(P), inicio: 1 - smoothstep(0.05, 0.6, P), fin: finAhora ? 1 : 0 });
   // The sound: the moment on screen and how fast the journey goes (a jump is not a push).
   if (sound.on) {
     const salto = Math.abs(P - sonoP) > 3;
@@ -471,6 +475,13 @@ const api = {
   },
   get P() {
     return { P, target };
+  },
+  /** The pace by hand, sampled every RES beats from `desde` to `hasta`: [beat, flujo, tope, px] each. */
+  pasoMano(desde = 0, hasta = TOTAL) {
+    while (!ritmo) medir(1000);
+    const out: number[][] = [];
+    for (let i = Math.round(desde / RES); i <= Math.min(ritmo.tope.length - 1, Math.round(hasta / RES)); i++) out.push([+(i * RES).toFixed(2), +ritmo.flujo[i].toFixed(3), +ritmo.tope[i].toFixed(3), +ritmo.px[i].toFixed(1)]);
+    return out;
   },
   ritmo() {
     while (!ritmo) medir(1000);

@@ -51,6 +51,10 @@ export const TOMA_COSMOS_MIRA: number[][] = [
   [18.0, 202.71, -23.8, -0.058, 0, 0, 0, 40.0, 0.0, 0.50363, 0.10945, -0.21895],
   [18.9, 203.19, -23.73, -0.067, 0, 0, 0, 40.0, 0.0, 0.50309, 0.10959, -0.22002],
   [19.0, 203.19, -23.73, -0.067, 0, 0, 0, 40.0, 0.0, 0.50309, 0.10959, -0.22002],
+  // (and still there while the flight takes the camera from it, up to P_VUELO + 2.5 in index.ts: the
+  // flight leaves from here, from rest. Diego, 17 Nov: before, this shot was already on its way to
+  // the island, and the camera, half on each, fell nearly two decades in a beat and a half)
+  [21.5, 203.19, -23.73, -0.067, 0, 0, 0, 40.0, 0.0, 0.50309, 0.10959, -0.22002],
   // (what it looks at from here to the act's end is a hair off the island's middle, as it was: the
   // seam with the last act is the same picture with exactly this)
   [27.0, 205.49, 26.0, 0.663, 0, 0, 0, 40.0, 0.0, -0.00026, 3e-05, -0.00035],
@@ -117,12 +121,16 @@ export function travesia(g: THREE.Vector3[], inicio: { pos: THREE.Vector3; mira:
     desde: P_VUELO,
     parte: 1.6,
     puntos,
+    // (from the wall down to the first galaxy is nearly two decades: it takes the beats the cluster's
+    // way round does for its, about three and a half of its distances a beat, and comes out a little
+    // later to the island, inside the shot that takes it. Diego, 17 Nov: before, 1.9 and 3.6, and it
+    // fell on the first galaxy at seven and a half)
     dura: [
-      ['inicio', 'primera', 1.9],
+      ['inicio', 'primera', 2.7],
       ['primera', 'cumulo', 0.9],
       ['cumulo', 'lejos', 1.8],
       ['lejos', 'sale', 1.8],
-      ['sale', 'isla', 3.6],
+      ['sale', 'isla', 3.2],
     ],
     mundos: [0, 1, 3, 9, 4, 2, 8, 6, 10].map((i) => ({ pos: g[i], R: 0.012 })),
     miradas: [

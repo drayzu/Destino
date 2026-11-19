@@ -99,7 +99,7 @@ export const solTrabajado: EscenaChasis = {
     tl.to(3.8, { az: lejos.az + 62, el: 44, ld: Math.log10(6.2) });
 
     luego(0, 7.6, { oR: Math.log10(11.5), oEl: 10 });
-    tl.label('mover').caption(7.6, 'Mover el Sol', 'Y se puede mover: un espejo le devuelve parte de su luz y lo empuja, despacio.');
+    tl.label('mover').caption(7.6, 'Mover el Sol', 'Y se puede mover: un espejo le devuelve parte de su luz y lo empuja, despacio. Nadie que lo empiece lo verá terminar.');
     tl.with(2.4, { esp: 1 });
     luego(2.8, 4.8, { mueve: MUEVE, cx: fin.x, cy: fin.y, cz: fin.z });
     // (round to the mirror's open side: its glowing face behind the Sun; then the Sun comes towards

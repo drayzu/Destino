@@ -302,6 +302,8 @@ export function crearPelicula(stage: Stage, escenas: EscenaChasis[]) {
       t.acto.update({ ...f, p: k === i ? p : t.largo, camera: cam, focal, guia: ch, propio: k === i, saliente: k !== i && continuo, presencia: luz });
       const tope = t.acto.relevoMaxPx;
       if (k !== i && tope) g.traverse((o) => {
+        // (a point the act keeps at its size on purpose, the same on both sides of the seam, is exempt)
+        if (o.userData.relevoLibre) return;
         const un = ((o as THREE.Mesh).material as THREE.ShaderMaterial | undefined)?.uniforms;
         if (un?.uMaxPx) un.uMaxPx.value = Math.min(un.uMaxPx.value, tope * f.dpr);
       });

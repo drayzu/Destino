@@ -327,7 +327,7 @@ export const cosmos: EscenaChasis = {
     tl.to(11.6, { az: 205, el: 26, ld: Math.log10(4.6) });
     tl.to(4.0, { az: 208 });
 
-    tl.label('horizonte').caption(6.0, 'El horizonte', 'Lo que se lleva la energía oscura no vuelve. Lo que podemos tocar ya no crece: se vacía.');
+    tl.label('horizonte').caption(6.0, 'Se vacía','Lo que se lleva la energía oscura no vuelve. Lo que podemos tocar ya no crece: se vacía.');
     luego(0.2, 1.0, { nombres: 0 });
     luego(0.4, 1.4, { mapa: 0 });
     luego(0.4, 3.6, { vacia: 1, hor: 0.4, tit: 0 });
@@ -399,6 +399,7 @@ export const cosmos: EscenaChasis = {
     const PR1 = 13.7;
     const guiaA = V();
     const guiaB = V();
+    const desde = V();
     const vueloIV = travesia(
       candidatas,
       { pos: plano(tl, P_VUELO, null, enToma).pos.clone(), mira: V(tl.get('cx', P_VUELO), tl.get('cy', P_VUELO), tl.get('cz', P_VUELO)) },
@@ -427,7 +428,18 @@ export const cosmos: EscenaChasis = {
           plano(tl, pa, ra.caminoCh(ra.prog, guiaA), out);
           const rb = rutaEn(pb);
           plano(tl, pb, rb.caminoCh(rb.prog, guiaB), enToma);
-          mezclar(out, enToma, Math.pow(THREE.MathUtils.smootherstep(p, PR0, PR1), 1.5), out);
+          // (slowly, as the act says: the gaze turns evenly in the beats, and the place goes evenly in
+          // decades of the shot's distance, from the ride's 0.08 to the rest's 2: slow through home,
+          // faster once out of it. Diego, 17 Nov: before, one blend for both, and through home the
+          // camera went 5.3 of its distances a beat)
+          const e = THREE.MathUtils.smootherstep(p, PR0, PR1);
+          const r = Math.max(enToma.dist / out.dist, 1 + 1e-6);
+          const s = -Math.log(1 - e * (1 - 1 / r)) / Math.log(r);
+          const dA = out.dist;
+          desde.copy(out.pos);
+          mezclar(out, enToma, e, out);
+          out.pos.copy(desde).lerp(enToma.pos, s);
+          out.dist = dA * Math.pow(r, s);
         }
         const w = Math.min(THREE.MathUtils.smootherstep(p, P_VUELO, P_VUELO + 2.5), 1 - THREE.MathUtils.smootherstep(p, P_ISLA[0], P_ISLA[1]));
         if (w > 0) mezclar(out, vueloIV.ruta.camara(Math.max(p, P_VUELO), enRuta), w, out);

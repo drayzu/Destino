@@ -121,7 +121,7 @@ const ESCENAS: Record<string, Escena> = {
   'Las máquinas que piensan': { capas: { enjambre: ['', 0.45], vidrio: ['D4 A4 E5', 0.38], calido: ['D3 A3', 0.25, 1600] }, lluvia: [chispas(9, 0.04), gotas('D5 A5 D6', 4, 0.035)], campana: 'E5' },
   // first a few, then all at once
   'Doscientos años de luces': { capas: { cuerdas: ['G3 D4 B4', 0.45], calido: ['G3 D4 A4 B4', 0.45, 2800], brillo: ['B5', 0.25] }, lluvia: vibra('B5 D6 E6 A5 F#5', 2.5, 0.04), campana: 'B4' },
-  Hoy: { capas: { cuerdas: ['D3 A3 F#4', 0.45], calido: ['D3 A3 F#4', 0.42, 2600], grillos: ['', 0.2, 4500] }, tu: true, fundido: 4 },
+  'Diecinueve billones': { capas: { cuerdas: ['D3 A3 F#4', 0.45], calido: ['D3 A3 F#4', 0.42, 2600], grillos: ['', 0.2, 4500] }, tu: true, fundido: 4 },
   'Más energía, más calor': { capas: { fuego: ['', 0.4, 2400], cuerdas: ['B2 F#3 D4', 0.42], calido: ['B2 F#3 D4', 0.4, 2000] }, campana: 'F#4' },
   'El calor nos echa': { capas: { fuego: ['', 0.48, 2400], rumor: ['', 0.2], cuerdas: ['B2 F#3 C#4', 0.45, 1800], calido: ['B2 F#3', 0.3, 1400] }, fundido: 3 },
   // up the cable, out of the air: the heat goes into the void
@@ -192,7 +192,7 @@ const ESCENAS: Record<string, Escena> = {
   // everything that can be reached
   'Tipo IV': { capas: { cuerdas: ['D3 A3 F#4 E5', 0.62], calido: ['D3 A3 E4 F#4 B4', 0.55, 3600], brillo: ['F#5 A5 E6', 0.4], hondo: ['D2 A2', 0.3] }, llegada: destello('D5', 0.22), lluvia: vibra('A5 D6 E6 F#6', 1, 0.03), fundido: 5 },
   // what dark energy takes does not come back
-  'El horizonte': { capas: { viento: ['', 0.3, 600], cuerdas: ['B2 F#3 C#4', 0.4, 1600], brillo: ['F#5', 0.12] }, fundido: 6 },
+  'Se vacía': { capas: { viento: ['', 0.3, 600], cuerdas: ['B2 F#3 C#4', 0.4, 1600], brillo: ['F#5', 0.12] }, fundido: 6 },
 
   // ---- VIII · the end
   // the stars are out; the black holes still turn
@@ -202,7 +202,7 @@ const ESCENAS: Record<string, Escena> = {
   // a bubble that grows
   'Crear un universo': { capas: { burbujas: ['', 0.5, 2500], rumor: ['', 0.3], vidrio: ['D4 A4', 0.25], calido: ['D3 A3 E4', 0.3, 1600] }, fundido: 4 },
   // inside, a universe begins
-  Adentro: { capas: { fuego: ['', 0.5, 3500], calido: ['D3 A3 F#4', 0.5, 3000], cuerdas: ['D3 A3 F#4', 0.4], brillo: ['A5 E6', 0.35] }, llegada: [destello('D5', 0.28), golpe(0.25)], fundido: 2 },
+  'Un universo empieza': { capas: { fuego: ['', 0.5, 3500], calido: ['D3 A3 F#4', 0.5, 3000], cuerdas: ['D3 A3 F#4', 0.4], brillo: ['A5 E6', 0.35] }, llegada: [destello('D5', 0.28), golpe(0.25)], fundido: 2 },
   // something will think for the first time: a few sparks, as at the start
   Alguien: { capas: { calido: ['D3 A3 F#4', 0.4, 2400], cuerdas: ['D3 A3', 0.3], mar: ['', 0.15, 1200] }, tu: true, lluvia: chispas(3, 0.04), campana: 'F#4', fundido: 5 },
   '¿Y el nuestro?': { capas: { calido: ['D3 A3', 0.18, 900] }, tu: true, llegada: { instr: 'piano-suave', nota: 'D4', nivel: 0.16, envio: 0.85, tras: 1 }, fundido: 6 },

@@ -127,7 +127,7 @@ export function travesia(fin: THREE.Vector3): TravesiaTierra {
   ];
 
   const tl = new Timeline();
-  tl.set({ gH: 1, gDC: 0, gA: 0, gK: 0, gG: 0, gR: 0, gTu: 0, gDia: 0, gT: 0, sT: 1, fov: FOV, roll: 0 });
+  tl.set({ gH: 1, gDC: 0, gA: 0, gK: 0, gG: 0, gR: 0, gTu: 0, gDia: 0, gT: 0, sT: 1, sL: 0, fov: FOV, roll: 0 });
   const r = ruta(tl, {
     desde: -ANTES,
     puntos,
@@ -165,7 +165,8 @@ export function travesia(fin: THREE.Vector3): TravesiaTierra {
       { pista: 'gDia', a: polar(8, 22, 1) },
       { pista: 'gT', a: V() },
     ],
-    suelos: [{ pista: 'sT', c: V() }],
+    // (sL: an «up» to the west of the way down to the cable, far off so it hardly turns as it goes)
+    suelos: [{ pista: 'sT', c: V() }, { pista: 'sL', c: polar(0, CABLE.lon + 94, 60) }],
   });
   const t = {
     aden: r.en('aden'),
@@ -217,12 +218,18 @@ export function travesia(fin: THREE.Vector3): TravesiaTierra {
   // Rising: from the point straight to the night ground the day comes over beyond.
   k(t.hoy1 + 1.2, { gDia: 0.9 });
   k(t.hoy1 + 1.6, { gTu: 0 });
-  // Towards the cable: to the whole Earth below, «up» the world's halfway through that turn (the
-  // ground's «up» would end on the gaze itself); and on it as it climbs and pulls back.
-  k(t.cable0 - 3.0, { gT: 0, sT: 1 });
+  // Towards the cable: to the whole Earth below, and on it as it climbs and pulls back. Heading south
+  // and looking down, the ground's «up» ends at the south of the picture and the world's (north) at
+  // its top: half a turn of the horizon either way. Swapping one for the other flipped it in under half
+  // a beat (Diego, 17 Nov: «extremadamente abrupta» at 101). So «up» goes round by the west instead (the side it looks to as it rises, so never into the gaze),
+  // one way, slowly: a quarter as the gaze goes down, the other quarter as it climbs.
+  k(t.cable0 - 3.0, { gT: 0 });
   k(t.cable0 - 1.2, { gT: 1 });
-  k(t.cable0 - 2.4, { sT: 1 });
-  k(t.cable0 - 1.6, { sT: 0 });
+  k(t.cable0 - 3.6, { sL: 0 });
+  k(t.cable0 - 1.6, { sL: 1, sT: 1 });
+  k(t.cable0 - 1.4, { sT: 0 });
+  k(t.cable0 - 1.2, { sL: 1 });
+  k(t.cable0 + 2.2, { sL: 0 });
   k(t.cable0 - 0.6, { gDia: 0.9 });
   k(t.cable0, { gDia: 0 });
   return { ruta: r, t };

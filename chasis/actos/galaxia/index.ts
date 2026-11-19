@@ -14,6 +14,10 @@ import type { Acto, EscenaChasis, FrameActo, PlanoCamara } from '../../tipos';
 import { COPIAS_MOVE, SALTOS_MOVE, SALTOS_POST, TOCADAS_MOVE, copiasDatos, curva, escombros, ramaBurbuja, saltosDatos, tocadasDatos } from '../../../estudios/momentos-galaxia';
 import { V, Y, G, Q, ZOO, CALLAN, FILTRO, UNA, R_ZOO, R_CALLAN, R_FILTRO, SOL_ZOO, ORIGEN_LLAMADA, D_FIN, GUIA_FIN, MUNDO_VIVO, vigiasDatos, callanDatos, llamadaDatos, rojaDatos, muertosDatos } from './mundo';
 import { DESDE, TOMA_GALAXIA, travesia } from './camara';
+import { crearNaveMalla } from '../../../estudios/nave';
+import { crearAnillo } from '../../../estudios/cilindro';
+import { ANILLO, ESCALA_SALIDA, GIRO_ANILLO, RINGS } from '../vela/mundo';
+import { RELEVO } from '../../pelicula';
 
 /**
  * Scenes 16–17 of ESCALETA.md, «La burbuja» and «¿Dónde están?» (GUION.md, moments 36–42). The same
@@ -94,10 +98,13 @@ export const galaxia: EscenaChasis = {
       n.u.uFuente.value = 1;
       return n;
     };
-    const nave = add(punto(TEAL, 2.0), root, 5);
+    // The ship far off: a point once it is a few pixels across (`naveCopia` below, until then).
+    const nave = add(punto(new THREE.Color(0.78, 0.84, 0.9), 2.0), root, 5);
     nave.points.position.copy(Q);
     const una = add(punto(new THREE.Color(1.0, 0.82, 0.6), 2.2), root, 5);
     una.points.position.copy(UNA);
+    // (it goes on across the seam as the star's act's point, the same 7 px: not under `relevoMaxPx`)
+    una.points.userData.relevoLibre = true;
 
     // Stars round each encounter at every scale (DIRECCION.md: without the spark, the way from one
     // encounter to the next is flown through stars, not across black): as many in each decade of
@@ -259,6 +266,30 @@ export const galaxia: EscenaChasis = {
     };
     const Cn = (v: THREE.Vector3) => ({ cx: v.x, cy: v.y, cz: v.z });
     const D0 = 0.0006;
+    // The ship itself, the vela act's, carried on across the seam (Diego, 17 Nov: «no me gusta que al
+    // final la nave se haga invisible… en la obra no hacemos esas transiciones invisibles»; it used to
+    // fade out before the seam, and this act had only a point for it, never lit). The same model at
+    // the same place in this act's units: the seam maps the vela act's by scale alone, its ship's
+    // middle on Q. It is drawn from the end of the relay on, when the vela act's own stops being
+    // drawn, so the two are never on screen together; far off, it gives way to the point.
+    const S_NAVE = D0 / 9 / ESCALA_SALIDA;
+    const naveCopia = (() => {
+      const g = new THREE.Group();
+      g.position.copy(Q);
+      g.rotation.y = 0.15;
+      g.scale.setScalar(S_NAVE);
+      root.add(g);
+      const malla = crearNaveMalla(RINGS, 0.13);
+      g.add(malla.grupo);
+      add(malla.chorro, g, 6);
+      const anillos = RINGS.map((zc, k) => {
+        const a = crearAnillo(0.13, 0.09, 0.018, k + 1, zc === ANILLO ? 1.6 : 0.7);
+        a.grupo.position.z = zc;
+        g.add(a.grupo);
+        return a;
+      });
+      return { malla, anillos };
+    })();
     // The guide's way (GUION.md v2, 39–45): copied from star to star outward from the ship (ch 0..1).
     const burb = crearBurbuja(S, ZOO.clone().sub(S).setY(0));
     add(burb.estrellas, root, 3);
@@ -662,8 +693,16 @@ export const galaxia: EscenaChasis = {
         estrellas.u.uCamG.value.copy(camera.position);
         polvo.u.uCamG.value.copy(camera.position);
         const px = (n: number, en: THREE.Vector3) => (n * camera.position.distanceTo(en)) / f.focal;
+        // The ship (`naveCopia`): whole from the end of the relay, and a point once it is 4–10 px long.
+        const naveP = (1.1 * S_NAVE * f.focal) / Math.max(1e-12, camera.position.distanceTo(Q));
+        const grande = THREE.MathUtils.smoothstep(naveP, 4, 10);
+        const suya = p >= RELEVO ? 1 : 0;
+        const ag = t * GIRO_ANILLO;
+        naveCopia.malla.update(suya * grande, t, ag);
+        naveCopia.malla.chorro.u.uEscalaMundo.value = S_NAVE;
+        for (const a of naveCopia.anillos) a.update(suya * grande, ag, 0);
         nave.u.uSizeUnit.value = px(6, Q);
-        nave.u.uGain.value = 0;
+        nave.u.uGain.value = suya * (1 - grande);
         una.u.uSizeUnit.value = px(7, UNA);
         una.u.uGain.value = tl.get('una', p);
         // The living world: lit by its star, turning; seen from the camera (both in its radii).

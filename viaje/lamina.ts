@@ -11,7 +11,8 @@ const LAMINA: Record<string, Linea[]> = {
   'Un pensamiento': [['El cerebro humano usa unos 20 W, una quinta parte de la energía del cuerpo · Raichle y Gusnard, PNAS 2002', 'The human brain runs on about 20 W, a fifth of the body’s energy · Raichle & Gusnard, PNAS 2002']],
   'Nuestra voz': [['Las primeras emisiones de radio salieron hace un siglo: hoy van a unos 100 años luz', 'The first radio broadcasts left a century ago: they are about 100 light years out now']],
   'Cien mil años luz': [['La Vía Láctea mide unos 100 000 años luz de lado a lado', 'The Milky Way is about 100,000 light years across']],
-  'Toda esa luz': [['La Vía Láctea brilla con unos 10³⁷ W', 'The Milky Way shines with about 10³⁷ W'], ['Escala de Kardashev (1964), con la fórmula de Sagan: tipo = (log₁₀ P − 6) / 10, con P en vatios', 'Kardashev scale (1964), with Sagan’s formula: type = (log₁₀ P − 6) / 10, P in watts']],
+  // (the scale itself left the voice on 19 Nov, lectura de serie: it lives here, as in the published work)
+  'Toda esa luz': [['La Vía Láctea brilla con unos 10³⁷ W', 'The Milky Way shines with about 10³⁷ W'], ['La escala de Kardashev mide a una civilización por su energía: tipo I, la de un planeta; II, la de una estrella; III, la de una galaxia', 'The Kardashev scale measures a civilisation by its energy: type I, a planet’s; II, a star’s; III, a galaxy’s'], ['Escala de Kardashev (1964), con la fórmula de Sagan: tipo = (log₁₀ P − 6) / 10, con P en vatios', 'Kardashev scale (1964), with Sagan’s formula: type = (log₁₀ P − 6) / 10, P in watts']],
   '¿Hay alguien más?': [['Entre 100 000 y 400 000 millones de estrellas', 'Between 100 and 400 billion stars']],
   'Planetas por todas partes': [
     ['En promedio, al menos un planeta por estrella · Cassan et al., Nature 2012', 'On average, at least one planet per star · Cassan et al., Nature 2012'],
@@ -26,7 +27,7 @@ const LAMINA: Record<string, Linea[]> = {
   'Al otro lado del mundo': [['Casi todo el tráfico de datos entre continentes va por cables submarinos', 'Almost all data traffic between continents runs through undersea cables']],
   'Las máquinas que piensan': [['Los centros de datos usan cerca del 1,5 % de la electricidad del mundo, y crecen rápido · IEA, Energy and AI, 2025', 'Data centres use about 1.5% of the world’s electricity, and grow fast · IEA, Energy and AI, 2025']],
   'Doscientos años de luces': [['Consumo de energía, 1800–2024 · Smil; Our World in Data', 'Energy use, 1800–2024 · Smil; Our World in Data']],
-  'Hoy': [['Unos 19 billones de vatios (≈ 620 EJ al año) · Energy Institute, Statistical Review 2024', 'About 19 trillion watts (≈ 620 EJ a year) · Energy Institute, Statistical Review 2024']],
+  'Diecinueve billones': [['Unos 19 billones de vatios (≈ 620 EJ al año) · Energy Institute, Statistical Review 2024', 'About 19 trillion watts (≈ 620 EJ a year) · Energy Institute, Statistical Review 2024'], ['Tipo 0,73 en la escala de Kardashev (Sagan, 1973)', 'Type 0.73 on the Kardashev scale (Sagan, 1973)']],
   'Más energía, más calor': [['Al disco de la Tierra le llegan unos 1,7 × 10¹⁷ W de sol', 'About 1.7 × 10¹⁷ W of sunlight reach the Earth’s disc']],
   'El calor nos echa': [['Creciendo un 2,3 % al año, en unos 400 años el calor que liberamos haría hervir la superficie · Murphy, Do the Math, 2011', 'Growing 2.3% a year, in about 400 years our waste heat would boil the surface · Murphy, Do the Math, 2011']],
   'La industria sale al espacio': [['Escala de Kardashev (1964), con la fórmula de Sagan: tipo = (log₁₀ P − 6) / 10, con P en vatios', 'Kardashev scale (1964), with Sagan’s formula: type = (log₁₀ P − 6) / 10, P in watts']],
@@ -56,7 +57,7 @@ const LAMINA: Record<string, Linea[]> = {
   'La prisa': [['Lo que hoy está a más de unos 16 000 millones de años luz ya no se puede alcanzar', 'Whatever is now beyond about 16 billion light years can no longer be reached']],
   'Las expansivas se tocan': [['Civilizaciones expansivas · Hanson et al., 2021', 'Grabby civilizations · Hanson et al., 2021']],
   'Tipo IV': [['Unos 4 000 millones de galaxias alcanzables a 0,99 c · Armstrong y Sandberg, 2013', 'About 4 billion galaxies within reach at 0.99 c · Armstrong & Sandberg, 2013']],
-  'El horizonte': [['En unos cien mil millones de años, desde aquí solo se verá el Grupo Local', 'In about a hundred billion years, only the Local Group will be visible from here']],
+  'Se vacía': [['En unos cien mil millones de años, desde aquí solo se verá el Grupo Local', 'In about a hundred billion years, only the Local Group will be visible from here']],
   'Las últimas centrales': [['Proceso de Penrose: hasta un 29 % de la masa de un agujero que gira · Penrose, 1969', 'Penrose process: up to 29% of a spinning hole’s mass · Penrose, 1969']],
   'Pensamientos contados': [['Dyson, «Time without end», 1979; Krauss y Starkman, 2000', 'Dyson, “Time without end”, 1979; Krauss & Starkman, 2000']],
   'Crear un universo': [['Farhi y Guth, 1987; Linde, 1992', 'Farhi & Guth, 1987; Linde, 1992']],

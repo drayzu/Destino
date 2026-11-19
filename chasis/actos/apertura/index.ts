@@ -257,7 +257,9 @@ export const apertura: EscenaChasis = {
     luego(0.9, 1.4, { punto: 1 });
     tl.wait(4.6);
 
-    tl.label('luz').caption(4.6, 'Toda esa luz', 'Quien usara toda la luz de una galaxia sería de tipo III en la escala de Kardashev, que mide a una civilización por su energía: tipo I, la de un planeta; II, la de una estrella; III, la de una galaxia.');
+    // What a type means for you, in one line; the scale itself (I a planet, II a star, III a galaxy)
+    // is the plate's, and each «Tipo» moment names its own (lectura de serie, 19 Nov).
+    tl.label('luz').caption(4.6, 'Toda esa luz', 'Quien la usara entera sería de tipo III. Nosotros, con todo el planeta, no llegamos al I.');
     luego(0.5, 1.2, { titulo: 1 });
     luego(3.0, 1.2, { titulo: 2 });
     luego(0.6, 3.4, { vatios: 1 });
@@ -270,7 +272,9 @@ export const apertura: EscenaChasis = {
 
     // Down among the stars with planets, and along the bend that threads them (camara.ts).
     tl.label('planetas').caption(7.6, 'Planetas por todas partes', 'Y planetas no faltan: al menos uno por estrella. Muchos, donde podría haber agua.');
-    luego(0.6, 1.6, { pla: 1 });
+    // (on from the caption's start: the descent shows where it is going, not an empty sky; Diego, 18 Nov,
+    // «en el 31 hace como una pausa»)
+    luego(0, 1.2, { pla: 1 });
     luego(1.1, 6.5, { sc: 2 });
     tl.wait(7.6);
 

@@ -87,7 +87,7 @@ export interface Acto {
    * both. Nothing draws it: shots ride it (`lw`) and what it passes lights. */
   guia(p: number, out: THREE.Vector3, t: number): boolean;
   /** Going out across a seam, its points no bigger than this many px (its far stars, seen at the next
-   * act's scale, would swell). */
+   * act's scale, would swell). An object with `userData.relevoLibre` keeps its size. */
   relevoMaxPx?: number;
   /** How much the frame is covered by the act's own light or dark (0..1): a cut may happen only under it. */
   tapa?(p: number): number;

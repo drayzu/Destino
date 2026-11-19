@@ -38,7 +38,7 @@ Cada acto es una carpeta en `chasis/actos/<acto>/`:
 - **`mundo.ts`**: de qué está hecho (datos, formas, shaders). Otros actos pueden usar sus piezas (despierta usa las luces de la Tierra).
 - **`camara.ts`** (si la tiene): las tablas de cámara escritas (`TOMA_*`, `VUELO_*`).
 
-El orden de los actos es la lista de `chasis/main.ts`. No hay chispa: lo que antes era su camino es la **guía** de cada acto (`guia(p)`), que nada dibuja; las tomas la siguen (`lw`) y lo que pasa junto a ella se enciende.
+La página (marca, botones, tarjeta final y mapa) es el marco común de la serie, `src/marco/` (copia de `Horizontes/marco/src`: si cambia allá, se copia de nuevo); `chasis/main.ts` le pasa el avance, el título (`cromo`) y la tarjeta (`outro` del Final). El orden de los actos es la lista de `chasis/main.ts`. No hay chispa: lo que antes era su camino es la **guía** de cada acto (`guia(p)`), que nada dibuja; las tomas la siguen (`lw`) y lo que pasa junto a ella se enciende.
 
 ## Cambios comunes
 

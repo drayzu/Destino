@@ -168,7 +168,7 @@ export const final: EscenaChasis = {
 
     // Inside: the whole sky white with the first light; it cools to gold, red, black, and out of
     // its unevenness the web gathers, galaxies at its knots.
-    tl.label('adentro').caption(4.6, 'Adentro', 'Adentro, un universo empieza.');
+    tl.label('adentro').caption(4.6, 'Un universo empieza', 'Adentro, un universo empieza.');
     tl.with(1.4, { pl: 1 });
     luego(0.6, 1.6, { luz: 1 });
     luego(1.0, 2.0, { bur: 0 });

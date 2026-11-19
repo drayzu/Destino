@@ -124,7 +124,7 @@ export function travesia(): Travesia {
 
   // Where it looks, besides ahead: every turn of the gaze is written here.
   const tl = new Timeline();
-  tl.set({ gT: 0, gL: 0, gMa: 0, gV: 0, gMe: 0, sL: 0, fov: FOV, roll: 0 });
+  tl.set({ gT: 0, gL: 0, gMa: 0, gV: 0, gMe: 0, gF: 0, sL: 0, fov: FOV, roll: 0 });
   const r = ruta(tl, {
     desde: DESDE,
     parte: PARTE,
@@ -157,6 +157,8 @@ export function travesia(): Travesia {
       { pista: 'gMa', a: MA.clone().addScaledVector(Y, -0.05) },
       { pista: 'gV', a: VE },
       { pista: 'gMe', a: M },
+      // (a little beyond Mercury on the line from the Sun: on the screen, always Mercury's side away from it)
+      { pista: 'gF', a: M.clone().multiplyScalar(1.06) },
     ],
     suelos: [{ pista: 'sL', c: LUNA }],
   });
@@ -204,9 +206,19 @@ export function travesia(): Travesia {
   k(t.venusB - 0.8, { gV: 0.82 });
   k(t.venusB + 1.0, { gV: 0.62 });
   k(t.venusB + 2.2, { gV: 0.62 });
-  k(t.venus2 - 1.4, { gV: 0.82, gMe: 0 });
+  // As the Sun comes up beside the parasol, one slow turn from Venus' limb on to Mercury, which passes
+  // over the Sun on the way and lets it go (Diego, 17 Nov: before, the gaze went back to Venus and then
+  // swung to Mercury at 62°/beat; and the Sun is the moment as it rises, not after it: past 161, on).
+  k(t.venus2 - 2.2, { gV: 0.62, gMe: 0 });
+  k(t.venus2 + 0.4, { gV: 0 });
   k(t.venus2 + 0.8, { gMe: 1 });
-  k(t.venus2 + 1.6, { gV: 0 });
+  // (Mercury a little to the side, so the Sun goes out past the frame's edge once and stays out: on
+  // Mercury itself it sat on the edge 162–164 and its limb peeped in and out; by the cut it is far out,
+  // and the gaze is on Mercury again, as Mercury's act takes it)
+  k(t.venus2 - 2.2, { gF: 0 });
+  k(t.venus2 + 0.8, { gF: 1 });
+  k(t.venus2 + 1.6, { gF: 1 });
+  k(t.corte - 0.8, { gF: 0 });
   hecha = { ruta: r, t };
   return hecha;
 }

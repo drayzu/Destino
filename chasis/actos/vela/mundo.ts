@@ -191,6 +191,9 @@ export const ANILLO = 0.0;
 export const GIRO_ANILLO = 0.05;
 // (three rings: Diego, 31 Oct)
 export const RINGS = [-0.22, ANILLO, 0.22];
+/** The act's scale where it hands over to the galaxy's (its `salida`, at the ship's middle): the
+ * galaxy's act draws the same ship in its own units from it. */
+export const ESCALA_SALIDA = 0.05 * 3.5;
 
 export function naveDatos(): MateriaData {
   const b = materiaBuilder(197);

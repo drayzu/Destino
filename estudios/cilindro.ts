@@ -1,3 +1,4 @@
+import { acabadoHabitat, LUZ_NAVE, solNave } from './materiales-nave';
 import { logDepth } from './motor/logdepth';
 import * as THREE from 'three';
 import { materia, materiaBuilder, type Nube } from './motor/materia';
@@ -365,33 +366,34 @@ const TIERRA_ANILLO = /* glsl */ `
     float v = fi / 6.2831853;
     vec3 campo = paisaje(vec2(u * uW, fi * uR), u, v, uSemilla, uW, 6.2831853 * uR);
     float d = length(vV);
-    float bruma = mix(0.12, 1.0 - exp(-d / (uR * 1.6)), uDentro);
-    vec3 col = mix(campo * 1.2, vec3(0.42, 0.52, 0.64), bruma * 0.8);
+    float bruma = mix(0.17, 1.0 - exp(-d / (uR * 1.6)), uDentro);
+    // The glazed roof throws a soft shadow along each bank. Outside, the far
+    // fields sit behind two layers of glass; the travelling interior stays clear.
+    float ribera = smoothstep(0.0, 0.22, min(u, 1.0-u));
+    float cubierta = mix(0.51 + 0.31 * ribera, 1.2, uDentro);
+    vec3 col = mix(campo * cubierta, vec3(0.32, 0.43, 0.51), bruma * 0.78);
     gl_FragColor = vec4(col * uOn * uFundido, uOn * uFundido);
   }
 `;
 const CASCO_ANILLO = /* glsl */ `
   ${COMUN}
-  uniform float uR, uW, uSemilla;
+  ${LUZ_NAVE}
+  uniform float uW, uSemilla;
+  uniform sampler2D uAcabado;
   varying vec3 vN;
+  varying vec2 vUv;
   void main() {
-    float fi = atan(vL.y, vL.x);
-    if (fi < 0.0) fi += 6.2831853;
     float u = vL.z / uW + 0.5;
-    vec3 n = normalize(vN);
-    float rim = pow(max(1.0 - abs(dot(n, normalize(-vV))), 0.0), 3.0);
-    float anillos = raya(fi / 6.2831853 * 90.0, 0.03);
-    float costuras = raya(u * 4.0, 0.03);
-    float bordes = smoothstep(0.04, 0.0, u) + smoothstep(0.96, 1.0, u);
-    // Rows of windows, some lit.
-    vec2 w = vec2(fi / 6.2831853 * 540.0, u * 9.0);
-    vec2 wi = floor(w);
-    vec2 wf = fract(w) - 0.5;
-    float ventana = (1.0 - smoothstep(0.18, 0.28, abs(wf.x))) * (1.0 - smoothstep(0.12, 0.2, abs(wf.y))) * step(0.72, h21(wi + uSemilla)) * step(0.5, mod(wi.y, 2.0));
-    vec3 col = vec3(0.022, 0.025, 0.03) * (0.8 + 0.4 * ruido(vec2(fi * 40.0, u * 20.0)));
-    col += vec3(0.32, 0.36, 0.4) * (anillos * 0.1 + costuras * 0.1 + bordes * 0.4);
-    col += vec3(1.0, 0.8, 0.52) * ventana * 0.9;
-    col += vec3(0.3, 0.38, 0.46) * rim * 0.6;
+    vec4 piel = texture2D(uAcabado, vec2(-vUv.x + uSemilla * 0.083, u));
+    vec3 n = normalize(vN), v = normalize(-vV), l = luzNave();
+    float sol = max(dot(n, l), 0.0);
+    float brillo = pow(max(dot(n, normalize(l + v)), 0.0), 68.0);
+    float fresnel = pow(1.0 - max(dot(n, v), 0.0), 3.0);
+    float galeria = 1.0 - smoothstep(0.041, 0.065, abs(u - 0.47));
+    vec3 albedo = piel.rgb * piel.rgb;
+    vec3 col = albedo * (vec3(0.10, 0.14, 0.18) + vec3(1.09, 1.02, 0.89) * sol);
+    col += vec3(0.68, 0.75, 0.8) * (brillo * (0.04 + galeria * 0.12) + fresnel * 0.052);
+    col += vec3(0.93, 0.63, 0.36) * piel.a;
     gl_FragColor = vec4(col * uOn * uFundido, uOn * uFundido);
   }
 `;
@@ -411,17 +413,90 @@ const TECHO = /* glsl */ `
 `;
 const LADO = /* glsl */ `
   ${COMUN}
+  ${LUZ_NAVE}
   uniform float uR;
   varying vec3 vN;
   void main() {
     float r = length(vL.xy) / uR;
-    float fi = atan(vL.y, vL.x);
-    float rayos = raya(fi / 6.2831853 * 120.0, 0.03);
-    float bordes = smoothstep(0.985, 1.0, r);
-    vec3 n = normalize(vN);
-    float rim = pow(max(1.0 - abs(dot(n, normalize(-vV))), 0.0), 3.0);
-    vec3 col = vec3(0.025, 0.028, 0.034) + vec3(0.32, 0.36, 0.4) * (rayos * 0.08 + bordes * 0.5) + vec3(0.3, 0.38, 0.46) * rim * 0.4;
+    float fi = atan(vL.y, vL.x) / 6.2831853;
+    float aro = smoothstep(0.983, 0.99, r) + 0.6 * (1.0 - smoothstep(0.865, 0.875, r));
+    float bay = fi * 64.0;
+    float tramo = smoothstep(0.04, 0.09, abs(fract(bay) - 0.5));
+    float zanja = smoothstep(0.903, 0.915, r) * (1.0 - smoothstep(0.946, 0.955, r)) * tramo;
+    vec3 n = normalize(vN) * (gl_FrontFacing ? 1.0 : -1.0);
+    float sol = max(dot(n, luzNave()), 0.0);
+    vec3 col = mix(vec3(0.13, 0.145, 0.15), vec3(0.030, 0.042, 0.05), zanja);
+    col += vec3(0.23, 0.245, 0.25) * aro + 0.055 * raya(bay, 0.025);
+    col *= vec3(0.19, 0.24, 0.30) + sol * vec3(0.97, 0.91, 0.82);
     gl_FragColor = vec4(col * uOn * uFundido, uOn * uFundido);
+  }
+`;
+/** Small riverside settlements. Footprints follow the curvature of the land;
+ * gravity is outwards, so their roofs sit closer to the axis than their bases. */
+function barriosDelAnillo(R: number, W: number, semilla: number) {
+  const pos: number[] = [], color: number[] = [], indices: number[] = [];
+  let estado = Math.round(semilla * 1793);
+  const azar = () => {
+    estado = (Math.imul(1664525, estado) + 1013904223) >>> 0;
+    return estado / 4294967296;
+  };
+  function edificio(fi: number, z: number, largo: number, ancho: number, alto: number) {
+    const paredes = [0.25, 0.36, 0.21, 0.31, 0.52 + 0.18 * azar()];
+    const esquinas = [[-1,-1], [1,-1], [1,1], [-1,1]];
+    for (let cara = 0; cara < 5; cara++) {
+      const inicio = pos.length / 3;
+      const tono = paredes[cara];
+      for (let j = 0; j < 4; j++) {
+        const techo = cara === 4 || j >= 2;
+        const k = cara === 4 ? j : (cara + (j === 1 || j === 2 ? 1 : 0)) % 4;
+        const [x, y] = esquinas[k];
+        const a = fi + x * largo / (2*R);
+        const r = techo ? R - alto : R + 0.00004;
+        pos.push(Math.cos(a)*r, Math.sin(a)*r, z + y*ancho/2);
+        const luz = tono * (techo ? 1 : 0.73);
+        color.push(luz, luz * 0.99, luz * 0.91);
+      }
+      indices.push(inicio, inicio+1, inicio+2, inicio, inicio+2, inicio+3);
+    }
+  }
+  for (let barrio = 0; barrio < 14; barrio++) {
+    const centro = (barrio + 0.34*azar()) * 2*Math.PI / 14;
+    const margen = barrio % 2 ? -1 : 1;
+    for (let calle = 0; calle < 6; calle++) {
+      const a = centro + (calle-2.5) * 0.017;
+      // This is the same meander that paisaje() paints beneath the buildings.
+      const rio = 0.5 + 0.26*Math.sin(a*2+semilla) + 0.07*Math.sin(a*7+semilla*2);
+      for (let fila = 0; fila < 4; fila++) {
+        if (azar() < 0.24) continue;
+        const z = W * (rio-0.5) + margen * (0.0048 + fila*0.0025);
+        if (Math.abs(z) > W*0.47) continue;
+        edificio(a, z, 0.00065 + azar()*0.0011, 0.0008 + azar()*0.0011,
+          0.00032 + azar()**2 * 0.0019);
+      }
+    }
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(pos,3));
+  geo.setAttribute('aFachada', new THREE.Float32BufferAttribute(color,3));
+  geo.setIndex(indices);
+  return geo;
+}
+
+const VERT_BARRIO = /* glsl */ `
+  attribute vec3 aFachada;
+  varying vec3 vFachada;
+  void main() {
+    vFachada = aFachada;
+    vec4 mv = modelViewMatrix * vec4(position, 1.0);
+    gl_Position = projectionMatrix * mv;
+  }
+`;
+const BARRIO = /* glsl */ `
+  uniform float uOn, uFundido;
+  varying vec3 vFachada;
+  void main() {
+    vec3 col = vFachada * vec3(0.59,0.62,0.65);
+    gl_FragColor = vec4(col*uOn*uFundido, uOn*uFundido);
   }
 `;
 
@@ -430,6 +505,8 @@ export interface Anillo {
   /** Per frame: presence, the turn (radians), whether the camera is inside it (0..1). */
   update(on: number, ag: number, dentro: number): void;
 }
+
+let texturaHabitat: THREE.DataTexture | undefined;
 
 export function crearAnillo(R: number, W: number, H: number, semilla = 1, detalle = 1): Anillo {
   const grupo = new THREE.Group();
@@ -440,6 +517,8 @@ export function crearAnillo(R: number, W: number, H: number, semilla = 1, detall
     uLC: { value: W },
     uCamL: { value: new THREE.Vector3() },
     uR: { value: R },
+    uSolMundo: { value: solNave },
+    uAcabado: { value: texturaHabitat ??= acabadoHabitat() },
     uW: { value: W },
     uDentro: { value: 0 },
     uSemilla: { value: semilla * 7.3 },
@@ -464,13 +543,28 @@ export function crearAnillo(R: number, W: number, H: number, semilla = 1, detall
   banda.rotateX(Math.PI / 2);
   const tierra = new THREE.Mesh(banda, mat(TIERRA_ANILLO, THREE.BackSide, VERT));
   tierra.renderOrder = -2;
-  const casco = new THREE.Mesh(banda, mat(CASCO_ANILLO, THREE.FrontSide));
+  // A recessed gallery, two armoured shoulders and narrow polished edge rails.
+  // The profile supplies actual depth at grazing angles and at the silhouette.
+  const seccion = [
+    [-0.5, 0], [-0.486, 0.0016], [-0.472, 0.0016], [-0.46, 0.0008],
+    [-0.43, 0.0011], [-0.40, 0.0036], [-0.17, 0.0036], [-0.12, 0.0024],
+    [-0.10, 0.0033], [-0.086, 0.0033], [-0.077, 0.0004],
+    [0.021, 0.0004], [0.033, 0.0033], [0.046, 0.0033], [0.057, 0.0023],
+    [0.12, 0.0040], [0.38, 0.0040], [0.43, 0.0010], [0.46, 0.0008],
+    [0.472, 0.0016], [0.486, 0.0016], [0.5, 0],
+  ].map(([z, altura]) => new THREE.Vector2(R + altura, z * W));
+  const blindaje = new THREE.LatheGeometry(seccion, seg);
+  blindaje.rotateX(Math.PI / 2);
+  const casco = new THREE.Mesh(blindaje, mat(CASCO_ANILLO, THREE.FrontSide));
   casco.renderOrder = -1;
   const techoG = new THREE.CylinderGeometry(R - H, R - H, W, seg, 2, true);
   techoG.rotateX(Math.PI / 2);
   const techo = new THREE.Mesh(techoG, mat(TECHO, THREE.DoubleSide, VERT_N, false));
   techo.renderOrder = 1;
-  grupo.add(tierra, casco, techo);
+  const barrios = new THREE.Mesh(barriosDelAnillo(R, W, uniforms.uSemilla.value),
+    mat(BARRIO, THREE.DoubleSide, VERT_BARRIO));
+  barrios.renderOrder = -1;
+  grupo.add(tierra, casco, techo, barrios);
   for (const z of [-W / 2, W / 2]) {
     const lado = new THREE.Mesh(new THREE.RingGeometry(R - H, R, seg, 2), mat(LADO, THREE.DoubleSide));
     lado.position.z = z;

@@ -205,7 +205,7 @@ export const despierta: EscenaChasis = {
     tl.wait(5.0);
 
     // Where the bell was, the brain folds; at its heart, the point.
-    tl.label('cerebro').caption(5.8, 'Un cerebro', 'Lo más complejo que conocemos, y funciona con veinte vatios. Como el tuyo, ahora.');
+    tl.label('cerebro').caption(5.8, 'Un cerebro', 'Lo más complejo que conocemos, y funciona con veinte vatios. Como el tuyo.');
     tl.with(2.0, { ner: 0, cor: 1, red: 1, mar: 0, agua: 0 });
     luego(3.0, 1.2, { tu: 1 });
     tl.wait(5.8);

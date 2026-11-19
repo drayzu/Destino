@@ -5,7 +5,10 @@ import type { Timeline } from '../../../estudios/timeline';
  * Sun has to be present). A shot round the Sun (chasis/toma.ts), which it now goes into: before, it
  * stayed outside the swarm all the act, where the Sun is a dim ember behind its collectors.
  *
- * - In (0–3.4): from Mercury's last picture straight down to the swarm.
+ * - In (0–3.4): from Mercury's last picture, high over the system's north, down to the swarm and
+ *   its pole (Mercury's act went out low on the other side: it never comes back the way it went).
+ *   The gaze leaves the Sun's middle for its pole all the way in, one turn: the Sun sinks in the
+ *   frame and the jet rises over it (going out, the Sun was centred: coming in, it is not the same).
  * - Into the light (3.4–5): through the wall of collectors; inside, the Sun blazes. The gaze lifts
  *   off its middle to its northern horizon: the Sun is the ground now, and over that horizon the jet
  *   off its pole stands like a pillar.
@@ -22,12 +25,12 @@ import type { Timeline } from '../../../estudios/timeline';
  * the east, the way it goes round), fov, mx, my, roll. It goes round one way (az only falls).
  */
 export const CAMARA_SOL: number[][] = [
-  [0, -43.4486, 19.254, 2.2267, -90, 90, 30, -0.0261, 0.0454, 0.1422],
-  [1.4, -43.5, 18.8, 1.5, -90, 90, 33, 0, 0, 0],
-  [2.6, -43.8, 18.3, 0.85, -90, 90, 38, 0, 0, 0],
-  [3.4, -44.5, 18, 0.52, -85, 90, 43, 0, 0, 0],
-  [4.2, -46, 20, 0.33, -68, 90, 46, 0, 0, 0],
-  [5.0, -48, 28, 0.28, -54, 90, 48, 0, 0, 0],
+  [0, -43.4486, 38, 2.2267, -90, 90, 30, -0.0261, 0.0454, 0.1422],
+  [1.4, -43.5, 37.5, 1.5, -85, 90, 33, 0, 0, 0],
+  [2.6, -43.8, 35.5, 0.85, -79, 90, 38, 0, 0, 0],
+  [3.4, -44.5, 32, 0.52, -74, 90, 43, 0, 0, 0],
+  [4.2, -46, 29.5, 0.33, -65, 90, 46, 0, 0, 0],
+  [5.0, -48, 31, 0.28, -54, 90, 48, 0, 0, 0],
   [5.8, -51, 38, 0.275, -51, 90, 48, 0, 0, 0],
   [6.6, -56, 45, 0.29, -52, 90, 48, 0, 0, 0],
   [7.4, -65, 48, 0.36, -59, 90, 48, 0, 0, 0],

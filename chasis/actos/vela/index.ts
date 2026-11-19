@@ -14,7 +14,7 @@ import type { Acto, EscenaChasis, FrameActo } from '../../tipos';
 import { crearAnillo } from '../../../estudios/cilindro';
 import { crearNaveMalla } from '../../../estudios/nave';
 import { pulsosNube, puntoLejano } from '../../../estudios/momentos-vela';
-import { V, S0, ECO_SALE, CADA, PULSOS, VEL_MSG, REF_MSG, cieloDatos, velaDatos, velaMembrana, polvoLineas, polvoDatos, ANILLO, GIRO_ANILLO, RINGS, naveDatos } from './mundo';
+import { V, S0, ECO_SALE, CADA, PULSOS, VEL_MSG, REF_MSG, cieloDatos, velaDatos, velaMembrana, polvoLineas, polvoDatos, ANILLO, GIRO_ANILLO, RINGS, naveDatos, ESCALA_SALIDA } from './mundo';
 import { TOMA_VELA } from './camara';
 
 /**
@@ -302,9 +302,9 @@ export const vela: EscenaChasis = {
     tl.to(5.6, { ...popa });
     // (back to see it whole, from beside it: the galaxy takes over from here)
     tl.to(3.2, { fov: 40, cx: centroNave.x, cy: centroNave.y, cz: centroNave.z, az: -815, el: 14, ld: Math.log10(1.25) });
-    // (and it fades there, before the galaxy takes over: still lit through the relay, it swept across
-    // the frame as the camera turned to the galaxy's view)
-    luego(-1.1, 1.1, { nave: 0 });
+    // (and it stays: the galaxy's act goes on with the same ship, galaxia/index.ts, `naveCopia`; Diego,
+    // 17 Nov: it used to fade here, before the galaxy took over, «en la obra no hacemos esas
+    // transiciones invisibles»)
 
     /** The spark's way at beat p, ambient time t (see update), and how far along it is. */
     const rutaEn = (p: number, t: number) => {
@@ -358,7 +358,7 @@ export const vela: EscenaChasis = {
       film: { strength: 0.7, radius: 0.6, threshold: 0.55, exposure: 1.05 },
       presencias: ['haz', 'abre', 'luzA', 'polvo', 'nave', 'eco', 'ecoN', 'solN', 'solP', 'tu', 'mapa', 'nombres'],
       entrada: { pos: S0.clone(), escala: 1 },
-      salida: { pos: V(0.9, 0.1, 0.8), escala: 0.05 * 3.5 },
+      salida: { pos: V(0.9, 0.1, 0.8), escala: ESCALA_SALIDA },
       relevoMaxPx: 4,
       guia(p, out, t) {
         const r = rutaEn(p, t);
@@ -476,10 +476,14 @@ export const vela: EscenaChasis = {
         solLejos.points.visible = solLejos.u.uGain.value > 0.001;
         naveG.scale.setScalar(1);
         naveG.rotation.y = 0.15;
-        nave.u.uNave.value = tl.get('nave', p);
-        naveM.update(tl.get('nave', p), t);
+        const presenciaNave = tl.get('nave', p);
+        nave.u.uNave.value = presenciaNave;
+        // Draw the distant stars before the fading ship. Its lit windows and
+        // open truss still show through, but starlight cannot cross solid plates.
+        cielo.points.renderOrder = presenciaNave > 0.002 ? -4 : 1;
+        naveM.update(presenciaNave, t, ag);
         const dentroR = lw * THREE.MathUtils.smoothstep(chS, 2.2, 2.4) * (1 - 0.8 * tl.get('sube', p));
-        for (const [k, a] of anillos.entries()) a.update(tl.get('nave', p), ag, RINGS[k] === ANILLO ? dentroR : 0);
+        for (const [k, a] of anillos.entries()) a.update(presenciaNave, ag, RINGS[k] === ANILLO ? dentroR : 0);
         tu.u.uGain.value = tl.get('tu', p) * (1 + 0.25 * Math.sin(t * 1.5)) * tl.get('nave', p);
         tu.points.rotation.z = t * GIRO_ANILLO;
         for (const n of nubes) enfocar(n, f.focal, f.dpr, t);

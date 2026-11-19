@@ -26,6 +26,11 @@ const O = V();
 const entre = (a: THREE.Vector3, b: THREE.Vector3, k: number) => a.clone().lerp(b, k);
 const fila = (p: number, az: number, el: number, ld: number, fov: number, c: THREE.Vector3 = O, mx = 0, my = 0, roll = 0) => [p, az, el, ld, 0, mx, my, fov, roll, c.x, c.y, c.z];
 const PROA = enNave(0.5);
+/** The way through the ship: under its spine, between the hubs and the rings' ground (the spine is
+ * 0.05 across with its hubs and spokes, the ground of the rings 0.112 from it, the shield's rim 0.085). */
+const bajo = (z: number) => enNave(z).add(V(0, -0.09, 0));
+/** The shot's azimuth along the ship's spine, from its stern to its bow (two turns on, as the act counts). */
+const AZ_EJE = THREE.MathUtils.radToDeg(0.15) + 720;
 
 /** The act's shot: p, az, el, ld, lw, mx, my, fov, roll, cx, cy, cz (what it looks at). */
 export const TOMA_VELA: number[][] = [
@@ -60,19 +65,26 @@ export const TOMA_VELA: number[][] = [
   fila(28.8, 624.33, 22, 2.175, 34, MEDIO),
   fila(30, 626.5, 22, 2.176, 34, MEDIO),
   fila(31.6, 630, 22, 2.176, 34, MEDIO),
-  // Down from the map to where the ship arrives: its bow, three-quarters from ahead.
-  fila(32.8, 634, 21.5, 2.0, 34.5, entre(MEDIO, PROA, 0.35)),
-  fila(34.0, 641, 20.5, 1.3, 36, entre(MEDIO, PROA, 0.88)),
-  fila(35.2, 649, 19.5, 0.6, 38, PROA),
-  fila(36.4, 655, 19, 0.15, 39.5, PROA),
-  fila(37.6, 658, 19, -0.08, 40, PROA),
-  // Along its flank, close: the rings turning past, the radiators, the drive.
-  fila(39.6, 654, 17, -0.2, 40, enNave(0.38)),
-  fila(41.6, 646, 14.5, -0.36, 40, enNave(0.2)),
-  fila(43.6, 638, 12.5, -0.47, 40, enNave(0)),
-  fila(45.6, 630, 11.5, -0.5, 40, enNave(-0.22)),
-  fila(47.2, 625, 11.5, -0.42, 40, enNave(-0.4)),
-  // Back once, to see it whole from beside it: the galaxy takes over from here.
-  fila(49.0, 625, 13, -0.1, 40, enNave(-0.15)),
+  // One move from the map to the end (Diego, 17 Nov: «un cambio más radical y cool, con efecto wow»; then
+  // «que atraviese los 3 anillos… parecen dos animaciones, no es fluido»: it came down to the bow,
+  // nearly stopped, and swooped round it). Down from the map in one spiral that lines up with the
+  // ship's spine as it closes in, never slowing to a stop; under the shield's rim and along the way
+  // under the spine through the three rings: their ground wraps round the camera, the spokes turning
+  // past, the horizon rolling a little. Out down between the two lower radiators, and, turning once to
+  // the ship as it pulls out, up its side to the last picture (the same: the galaxy takes over here).
+  fila(32.8, 634, 21.5, 2.0, 34, entre(MEDIO, PROA, 0.55)),
+  fila(34.0, 645, 18, 1.3, 35, entre(MEDIO, PROA, 0.97), 3),
+  fila(35.2, 661, 13, 0.62, 37, PROA, 6),
+  fila(36.4, 682, 7, 0.06, 39, PROA, 4),
+  fila(37.6, 706, 1, -0.38, 41, entre(PROA, bajo(0.4), 0.6), 1),
+  fila(38.6, AZ_EJE, -3, -0.72, 43, bajo(0.4), 0, -4),
+  fila(40.0, AZ_EJE, 0, -0.8, 44, bajo(0.21), 0, -5, -2),
+  fila(41.4, AZ_EJE, 0, -0.8, 44, bajo(0.02), 0, -5, -5),
+  fila(42.8, AZ_EJE, 0, -0.8, 44, bajo(-0.17), 0, -5, -9),
+  fila(44.2, AZ_EJE, 0, -0.8, 44, bajo(-0.36), 0, -5, -12),
+  fila(45.0, AZ_EJE - 3, -2, -0.79, 44, bajo(-0.47), 0, -4, -13),
+  fila(46.2, AZ_EJE - 25, -18, -0.62, 43, bajo(-0.62), 0, -2, -11),
+  fila(47.6, 668, -14, -0.35, 42, entre(bajo(-0.6), enNave(-0.1), 0.45), 0, 0, -6),
+  fila(49.1, 638, 4, -0.08, 41, enNave(-0.02), 0, 0, -1),
   fila(50.6, 625, 14, 0.097, 40, enNave(0), -0.33, 0.23, 0.14),
 ];

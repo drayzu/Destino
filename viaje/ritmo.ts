@@ -32,7 +32,7 @@ export const AJUSTE = {
   pxVista: 420,
   pxMax: 1600,
   // The most views per second the film shows when the hand runs ahead.
-  vistasPorSegundo: 2.2,
+  vistasPorSegundo: 2.8,
   // Autoplay: fastest and slowest (beats per second), the views per second a flight may show, the
   // reading (a pause plus words per second), and the most it changes pace per second.
   autoMax: 0.6,

@@ -6,11 +6,14 @@ import { A_CALLAN, A_FILTRO, CALLAN, D2R, DESDE_UNA, D_FIN, FILTRO, G, R_CALLAN,
 /**
  * The act's shot up to the whole galaxy seen from above (type III): p, az, el, ld, lw, mx, my, fov,
  * roll (viaje.transcribir, then by hand). It holds there: from DESDE on the camera is the flight below.
+ * (0.6 and 1.4 by hand, 17 Nov: the ship stays lit across the seam now, so the shot first draws back
+ * with its gaze still on it and only then turns to the spark; it used to turn at once, and the ship,
+ * 700–1000 px, left the frame in half a beat)
  */
 export const TOMA_GALAXIA: number[][] = [
   [0, -95, 14, -3.3221, 0, -0.33, 0.23, 40, 0.0578],
-  [0.4, -112, 14.6, -3.2, 0.85, 0, -1, 40, 0.1],
-  [1.2, -160, 16.74, -2.802, 0.844, 4, -5, 40, 0.3],
+  [0.6, -101, 14.4, -3.12, 0.2, -0.2, -0.4, 40, 0.08],
+  [1.4, -150, 16.2, -2.86, 0.7, 3, -4, 40, 0.3],
   [2.4, -206.25, 24.53, -2.844, 0.956, 4.57, -8.63, 40, 1.92],
   [3.6, -220.64, 17.67, -2.786, 0.997, 1.04, -2.8, 40, 0.32],
   [4.8, -214.2, 19.14, -2.819, 1, 1.1, -3.59, 40, 0.01],
@@ -155,10 +158,22 @@ export function travesia(): Travesia {
   const arco = Math.acos(THREE.MathUtils.clamp(deUna.dot(DESDE_UNA), -1, 1));
   const MEDIO = L1 / 2;
   const base = puntos.slice();
+  // The arc's points, close together (each 1.15× nearer the star than the last), so that between two
+  // of them the way is still the spiral. With 13 points 1.8× apart the way cut across from one to the
+  // next: the turn round the star sped up and slowed down once per stretch, and the star, held in the
+  // middle by the averaged gaze, swayed 3–10 px from side to side in 334–340 (Diego, 17 Nov: «tiembla»).
+  const DISTANCIAS: number[] = [];
+  const tramo = (a: number, b: number) => {
+    const n = Math.ceil(Math.log(a / b) / Math.log(1.15));
+    for (let i = 0; i < n; i++) DISTANCIAS.push(a * Math.pow(b / a, i / n));
+  };
+  tramo(L1 - 0.7, MEDIO);
+  tramo(MEDIO, 0.04);
+  DISTANCIAS.push(0.04, 0.012, 0.0045, D_FIN, 0.001);
   /** The whole way, the arc out to the star going round by w(d) (0..1) at distance d from it. */
   const conArco = (w: (d: number) => number) => {
     const todos = base.slice();
-    for (const d of [L1 - 0.7, L1 - 2.2, L1 - 4, MEDIO, 3.6, 2, 1.1, 0.6, 0.33, 0.18, 0.1, 0.06, 0.04, 0.012, 0.0045, D_FIN, 0.001]) {
+    for (const d of DISTANCIAS) {
       const q = UNA.clone().addScaledVector(deUna.clone().applyAxisAngle(ejeArco, arco * w(d)), d);
       todos.push(d === L1 - 0.7 ? [q, 'salF'] : d === MEDIO ? [q, 'borde'] : d === 0.04 ? [q, 'unaA'] : d === D_FIN ? [q, 'fin'] : [q]);
     }
@@ -209,9 +224,16 @@ export function travesia(): Travesia {
   const muestras: [number, number][] = [];
   const q1 = V();
   for (let p = pA; p <= pB + 1e-9; p += 0.02) muestras.push([p, r1.lugar(p, q1).distanceTo(UNA)]);
+  // (between the two samples it passes d at, not the first one past it: rounded to the samples'
+  // 0.02 beats, each point's angle was a little off its neighbours', and the turn round the star
+  // went in small jerks, ±2°/beat, a few times a beat)
   const cuando = (d: number) => {
-    const m = muestras.find(([, dd]) => dd <= d);
-    return m ? m[0] : pB;
+    const i = muestras.findIndex(([, dd]) => dd <= d);
+    if (i < 0) return pB;
+    if (i === 0) return muestras[0][0];
+    const [p0, d0] = muestras[i - 1];
+    const [p1, d1] = muestras[i];
+    return p0 + ((p1 - p0) * Math.log(d0 / d)) / Math.log(d0 / d1);
   };
   puntos.splice(0, puntos.length, ...conArco((d) => suave((cuando(d) - pA) / (pB - pA))));
 

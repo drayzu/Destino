@@ -234,7 +234,7 @@ export const tierraNoche: EscenaChasis = {
     tl.to(3.7, { anio: 2026 });
     tl.keyAt(tl.at('luces') + 5.6, { brillo: 1 });
 
-    tl.label('hoy').caption(3.6, 'Hoy', 'Hoy usamos diecinueve billones de vatios: tipo 0,73 en la escala de Kardashev. Unos pocos encienden la pantalla en que miras esto.');
+    tl.label('hoy').caption(3.6, 'Diecinueve billones', 'Hoy usamos diecinueve billones de vatios. Unos pocos encienden la pantalla en que miras esto.');
     luego(0.4, 0.9, { tu: 1 });
     tl.wait(3.6);
 

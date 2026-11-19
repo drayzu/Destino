@@ -29,6 +29,7 @@
   - **saltar:** la obra que resuelve el muro lleva la chispa a la escala siguiente.
 - **El reloj:** la potencia y el tipo, como siempre. En la apertura y en el cierre: *20 W · tú, pensando*.
 - **La lámina (I):** las cifras y las fuentes, igual que en el guion anterior.
+- **El marco de la serie** *(19 nov)*: la marca arriba a la izquierda (con un clic, el mapa de las siete), los botones (lámina I, sonido S, reproducir A, pantalla completa F, idioma L), el pelo del progreso abajo, el reposo (a los 3,5 s sin tocar nada se apagan) y la tarjeta final hacia Infinito vienen de `src/marco/`, la copia de `Horizontes/marco/src`. La marca se aparta mientras está el título. El sonido dice «pronto», como en el resto de la serie; con `&sonido` en la dirección suena la partitura de `chasis/sonido.ts`.
 
 En cada momento se indica:
 - el **nombre**, en cursiva;
@@ -56,7 +57,8 @@ En cada momento se indica:
 4. ***Cien mil años luz*** · revelar
    - **Voz:** «Pero la galaxia mide cien mil años luz. Toda nuestra voz cabe en un punto.»
    - **Se ve:** la cámara deja el frente y se aleja hasta ver la galaxia entera. La burbuja es un punto que late junto al Sol.
-5. ***Toda esa luz*** (pausa, sin voz)
+5. ***Toda esa luz***
+   - **Voz:** «Quien la usara entera sería de tipo III. Nosotros, con todo el planeta, no llegamos al I.» *(19 nov, lectura de serie: el 30 de octubre aquí entró a la voz la definición entera de la escala de Kardashev; vuelve a la lámina, y la voz dice lo que significa para ti. Cada «Tipo» nombra el suyo cuando llega.)*
    - **Se ve:** la galaxia girando. El título: *HORIZONTES · 03* · **Destino** · *¿Adónde podemos llegar?*
    - **Reloj:** sube de 20 W a 10³⁷ W: *la Vía Láctea*.
 
@@ -87,7 +89,7 @@ En cada momento se indica:
     - **Voz:** «Después, unas células empezaron a pasarse chispas. Con ellas, un cuerpo entero reacciona a la vez.»
     - **Se ve:** la chispa salta de célula en célula por una red violeta, como una medusa de luz, y la cámara va con ella.
 13. ***Un cerebro*** (pausa)
-    - **Voz:** «Lo más complejo que conocemos, y funciona con veinte vatios. Como el tuyo, ahora.»
+    - **Voz:** «Lo más complejo que conocemos, y funciona con veinte vatios. Como el tuyo.» *(19 nov: sin «, ahora», que la serie guarda para la última palabra de Vida.)*
     - **Se ve:** la red crece y se pliega en un cerebro. Adentro, entre neuronas, la chispa llega al punto de la apertura.
     - **Reloj:** *20 W*.
 
@@ -105,7 +107,7 @@ En cada momento se indica:
 17. ***Doscientos años de luces*** · revelar
     - **Voz:** «En doscientos años encendimos el planeta: primero de a poco, después de golpe.»
     - **Se ve:** la cámara se aleja. Desde 1800 hasta hoy, la red de luces crece sobre los continentes como un organismo que se ramifica.
-18. ***Hoy*** (pausa)
+18. ***Diecinueve billones*** (pausa) *(19 nov: antes «Hoy», que es también un momento de Mente; `PASADA.md` § 3. El tipo 0,73 vuelve a la lámina.)*
     - **Voz:** «Hoy usamos diecinueve billones de vatios. Unos pocos encienden la pantalla en que miras esto.»
     - **Se ve:** la Tierra de noche entera y, entre sus luces, el punto.
 19. ***Más energía, más calor*** · muro
@@ -151,7 +153,7 @@ En cada momento se indica:
     - **Voz:** «Una estrella también se cuida: con menos masa arde más despacio, y vive más.»
     - **Se ve:** los chorros de sus polos, recogidos por anillos nuestros.
 32. ***Mover el Sol***
-    - **Voz:** «Y se puede mover: un espejo le devuelve parte de su luz y lo empuja, despacio.»
+    - **Voz:** «Y se puede mover: un espejo le devuelve parte de su luz y lo empuja, despacio. Nadie que lo empiece lo verá terminar.» *(19 nov, lectura de serie: la mitad de la obra no tenía ni un «tú» ni una pena; esta frase trae la columna de Destino, lo que empiezas lo llevan otros. El viaje del espejo dura mil millones de años.)*
     - **Se ve:** el espejo curvo y la estela que deja el Sol al moverse.
 33. ***Tipo II*** · muro
     - **Voz:** «Toda la luz del Sol: tipo II. Y la estrella ya no alcanza.»
@@ -228,7 +230,7 @@ En cada momento se indica:
 53. ***Tipo IV*** · revelar
     - **Voz:** «Tipo IV: todo lo que se puede alcanzar. Más allá no hay adónde ir.»
     - **Se ve:** la red cósmica con nuestra parte en verde agua.
-54. ***El horizonte*** · muro
+54. ***Se vacía*** · muro *(19 nov: antes «El horizonte», que es de Infinito; `PASADA.md` § 3)*
     - **Voz:** «Lo que se lleva la energía oscura no vuelve. Lo que podemos tocar ya no crece: se vacía.»
     - **Se ve:** la isla se vacía. Queda un punto dorado.
 
@@ -246,7 +248,7 @@ En cada momento se indica:
 
 ## Cierre · Alguien
 
-58. ***Adentro***
+58. ***Un universo empieza*** *(19 nov: antes «Adentro», que es de Infinito; `PASADA.md` § 3)*
     - **Voz:** «Adentro, un universo empieza.»
     - **Se ve:** la luz se derrama, se enfría y se junta en una red.
 59. ***Alguien*** (pausa)
@@ -256,7 +258,7 @@ En cada momento se indica:
 60. ***¿Y el nuestro?*** (pausa larga)
     - **Voz:** «¿Y si alguien hizo también el nuestro?»
     - **Se ve:** la red se apaga y queda solo el punto, centrado. Es el primer cuadro de Infinito.
-    - **Después:** la tarjeta *continúa en* **Infinito** · ¿Qué hay más allá?
+    - **Después:** la tarjeta *continúa en* **Infinito** · ¿Qué hay más allá? (la del marco: ENTRAR, «Ver de nuevo» y el mapa; con ▷ puesto, cuenta diez segundos y entra sola).
 
 ---
 

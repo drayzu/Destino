@@ -141,6 +141,9 @@ export function travesia(llega: Travesia, orbita: (p: number) => THREE.Vector3, 
  * frame, its limb down the middle, the collectors crossing its face as the wall closes. It goes
  * round once, the way the river brought it (az only grows), a little nearer at the middle of the
  * turn (never inside the band the collectors fly in: from there the Sun's face is bare), then out through the wall as it closes: from outside, the Sun goes out behind it.
+ * Going out it rises over the system (el 5 → 38), so the map of orbits opens from above and the Sun's
+ * act comes back in from the north, down towards its pole: never back the way it went out (CAMARA.md,
+ * rule 2; before, it went out and came back along the same line, the same picture both ways).
  *
  * Rows: beats after the moment «pared» starts, az, el, ld (log10 of the distance to the Sun's
  * middle), fov, mx. The act adds its last picture (far away, where the Sun's act takes over).
@@ -156,9 +159,9 @@ export const ORBITA_ENJAMBRE: number[][] = [
   [9.8, 472, 3.5, 0.494, 52, -25.5],
   [10.8, 505, 3, 0.512, 51, -23],
   [11.8, 535, 3.5, 0.568, 49, -15],
-  [12.6, 556, 5, 0.663, 47, -8],
-  [13.8, 585, 8, 0.903, 44, -2],
-  [15.2, 615, 11, 1.301, 40, 0],
-  [17.2, 648, 15, 1.778, 36, 0],
-  [19.2, 668, 18.5, 2.097, 32, 0]
+  [12.6, 556, 6, 0.663, 47, -8],
+  [13.8, 585, 11, 0.903, 44, -2],
+  [15.2, 615, 18, 1.301, 40, 0],
+  [17.2, 648, 28, 1.778, 36, 0],
+  [19.2, 668, 36.5, 2.097, 32, 0]
 ];
