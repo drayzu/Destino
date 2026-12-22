@@ -40,7 +40,7 @@
 - Twelve acts, each a world at its own scale, handing over through a shared image instead of a cut, and the inner Solar System in one unbroken flight, from the Earth past the Moon, Mars and Venus to Mercury. The scroll's pace is read from the camera itself: flights take more of it, still moments less, and autoplay lasts as long as the words take to read.
 - Points of light for the bodies (the series' shared library over real maps, Solar System Scope, CC BY 4.0), and surfaces of light where points are not enough: the land inside the rings of a ship that is a world, a light sail's film, the mirror that moves the Sun, the shells of computers round a star, a ray-traced black hole.
 - Physics where it counts: aberration and Doppler at a fifth of the speed of light, braking on Alpha Centauri's light (Heller & Hippke, 2017), probes to every reachable galaxy (Armstrong & Sandberg, 2013). A plate layer gives each moment its figures and sources.
-- English and Spanish. Keys: `A` autoplay, `I` plate, `L` language.
+- English and Spanish. Keys: `A` autoplay, `S` sound (made in the browser, off at the start), `I` plate, `L` language.
 - TypeScript, Three.js and Vite, no framework. `npm install`, `npm run dev`; pushing to `main` deploys to GitHub Pages.
 
 </details>

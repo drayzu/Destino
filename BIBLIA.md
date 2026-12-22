@@ -76,7 +76,7 @@ Como la de Infinito.
 - **Geist Mono:** solo en la lámina.
 
 ## Sonido
-Sin cambios (en pausa, «Sonido · pronto»; ver la sesión de sonido).
+Encendido desde el 22 de diciembre de 2026 (tecla **S**; empieza apagado). La partitura está en `chasis/sonido.ts`, una escena por momento. El grave sostenido se bajó mucho: a Diego le resulta inquietante.
 
 ## Técnica
 - **Se queda el chasis de Destino:**

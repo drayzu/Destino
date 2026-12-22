@@ -117,15 +117,13 @@ addEventListener('touchstart', (ev) => !(ev.target as Element | null)?.closest?.
 
 // ---------------------------------------------------------------- the chrome
 // The brand, the buttons (A, S, I, F, L), the cue, the closing card and the map are the series' frame
-// (src/marco/, a copy of Horizontes/marco/src). The sound is not out yet in the rest of the series: its
-// button says «pronto» unless the URL asks for it (`&sonido`).
+// (src/marco/, a copy of Horizontes/marco/src). The sound is off until asked for.
 const leer = document.querySelector<HTMLElement>('#leer')!;
 function setAutoplay(on: boolean) {
   autoplay = on;
 }
 let plateOn = params.has('lamina');
 const sound = crearSonido();
-const conSonido = params.has('sonido');
 const marco = crearMarco({
   obra: 'destino',
   lang,
@@ -136,7 +134,7 @@ const marco = crearMarco({
       setAutoplay(!autoplay);
     },
     lamina: () => (plateOn = !plateOn),
-    sonido: conSonido ? () => sound.toggle() : undefined,
+    sonido: () => sound.toggle(),
     idioma: switchLang,
   },
 });
