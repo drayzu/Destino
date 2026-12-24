@@ -1,5 +1,62 @@
 # Destino · estado
 
+## El remake (rama `remake`, 23 de diciembre de 2026)
+
+**Rehecha y probada.** 787 tiempos, unos quince minutos y medio con `A`. La idea y las reglas: `GUION-remake.md`. Hojas del viaje: `docs/remake/viaje-1..3.jpg`.
+
+**Segunda vuelta:**
+1. **El viaje.** Los actos III y IV pasan en un solo sistema solar (`src/mundo.ts`: marcos, `volar`, lo construido) y la cámara vuela de un mundo al otro sin cortes. Escenas nuevas: la Luna (246), la Tierra de paso (313), Júpiter de paso (416), Saturno (412–430). Línea nueva bajo la escala: «luz hasta casa».
+2. **Planetas y estrellas más reales** (`src/telones/astros.ts`): un solo Sol que alumbra, relieve con sombra, nubes, aire, mapas de Solar System Scope (`src/texturas/CREDITOS.md`), superficie y corona del Sol nuevas.
+3. **La nave** (`src/telones/semilla.ts`): una esfera de vidrio, de noche, en vez del cilindro repetido.
+
+**El 232, otra vez:** además del tirón había un salto de unos 17 píxeles: fuera de un cruce, la mezcla con el vuelo se aplicaba dos veces al mismo ojo (`cuadro` en `src/main.ts`). `tools/cortes.mjs` no lo veía porque comparaba imágenes de 32×18; ahora mira la imagen entera (960×540) y con el error puesto lo encuentra. Pasada por toda la obra encontró tres más, arreglados: 79,14 (las estrellas de «Planetas por todas partes» se repartían de nuevo; ahora cada una se queda en su lugar), 425,55 (el cruce de los anillos de Saturno: de muy cerca se vuelven hielo suelto) y 494 (la salida hacia la galaxia partía de golpe; `vista` parte quieta cuando la primera clave no es 0). Marca todavía, a propósito: 131, 145, 149, 204,7 y los pensamientos de 681 a 696.
+
+**Después de la quinta vuelta (el 232):** no era un salto de imagen sino un tirón: un cuadro de 54 ms. Los mapas de seis planetas se subían a la tarjeta de video en el instante en que aparecían. Ahora todo se estrena al cargar (`estrenar` y `letras` en `src/main.ts`): cada cosa se dibuja una vez en una película que nadie ve, los mapas se esperan antes, y las letras también. Además, el vuelo entra antes (229) y la Tierra se enfría de a poco, para que la cámara no se frene entre 231 y 233.
+
+- **Prueba nueva:** `node tools/envivo.mjs desde hasta tiempos-por-segundo puerto` recorre en tiempo real y dice qué cuadros llegaron tarde. Va sola. Un puerto nunca usado es una primera visita; `VISITA=1` abre sin `?debug`. Probar también a 0,85, la velocidad de la reproducción: más rápido puede no mostrar el tirón.
+- Resultado: ninguno de 1 a 786. Como visitante quedan unos cuadros lentos (67 a 187 ms) en el primer segundo, cuando solo hay un punto en la pantalla.
+- Barrido 1–6, saltos 1–3, scroll, mano, ritmo (14,6 ms; media 3,6), `tsc` y `build`, bien.
+
+**Quinta vuelta (un corte en el 236, y las dos personas):**
+
+- **Los cortes.** En el 236 la cámara saltaba al terminar el cruce hacia el vuelo (`src/main.ts`, `rutaEn` en `src/ruta.ts`). Prueba nueva, más fina: `node tools/cortes.mjs desde hasta [puerto]` avanza de a 0,05 tiempos y avisa si un cuadro cambia mucho más que los de alrededor. Encontró otros, también arreglados: 93,6 (la gota entra al mar y de ahí sale su corona), 293,8 y 410 (el resplandor de lo que sale del cuadro se apaga de a poco, `src/motor/escenario.ts`), 479,7 y 491,8 (cruzar el vidrio de la nave), 490 (el foco del lente entre dos escalas va por razón), 675 (las centrales se apagan como brasas) y 714,4 (el fuego entra de a poco). Lo que todavía marca es a propósito: los nervios (131, 145, 149), las luces que se encienden sobre la Tierra (175, 204, 217) y los pensamientos (681 a 696).
+- **Las dos personas** (`ambos` y `siluetas` en `src/telones/semilla.ts`): alguien de abrigo y un niño de su mano que apunta a la estrella. Son siluetas chicas y a contraluz, y la cámara no se acerca más. Regla: a la gente se la cuenta con su contorno, nunca de cerca.
+- **Pruebas, todas bien:** barrido 1–6, saltos 1–3 (máximo 0,14 %), scroll, mano, `tsc` y `build`. Ritmo: el cuadro más caro, 15,0 ms; media 3,5. El sonido no cambió y no se volvió a probar. Celular (390×844) mirado en 232–238, 480–492 y 672; no en un teléfono de verdad.
+
+**Cuarta vuelta (que se vuele y no se levite, y un mundo que gira menos cilindro):**
+1. **Se vuela, no se levita** (`src/ruta.ts`, rehecha). El camino llega a cada mundo por una tangente y sale por la que apunta al siguiente (`rec` y las direcciones de arriba del archivo). La mirada va hacia adelante; lo que vale la pena la atrae hacia un lado hasta cierto ángulo (`VER`) y la suelta al quedar atrás. La cámara tiene peso: casi nunca gira más de `TOPE` grados por tiempo, se inclina en las curvas y solo tiene arriba cuando hay un suelo (`SUELOS`). El giro más brusco bajó de 87 a 35 grados por tiempo. Motas de polvo pasan al lado, más largas cuanto más rápido se va (`camino` en `src/formas/construido.ts`).
+2. **El mundo que gira es una flor** (`src/telones/cilindro.ts`): una semilla de vidrio redonda por todos lados, con franjas de tierra en espiral, ventanas ovaladas, un borde de aire azul y seis pétalos de película que recogen la luz. Adentro el terreno sube en curva hasta la boca. Es corta y clara a propósito.
+
+**Tercera vuelta (volar de cosa a cosa sin parar, rodeando lo que se mira):**
+1. **Un solo vuelo** (`src/ruta.ts`), del beat 232 al 432: una curva única por la que la cámara nunca frena del todo. La velocidad se mide contra lo que hay cerca (a cien radios va cien veces más rápido que a uno); cada mundo se rodea en arco; la cámara se inclina al girar; la mirada pasa de una cosa a la siguiente. Los lugares están en `PUNTOS`. Mientras vuela, las claves `via` de esos tramos en `guion.ts` no se usan.
+2. **El Sol** (`cara` y `arcos` en `src/telones/telones.ts`): plasma peinado, granos, manchas en pares, arcos de fuego. La cámara entra por los primeros colectores y pasa rasante, con el Sol como suelo.
+3. **Los mundos que giran** (`src/telones/cilindro.ts`): una sola imagen por fuera y por dentro. Por las ventanas se ve el paisaje del otro lado; se entra volando por una boca y se sale por la otra, con Marte al fondo. La noche de adentro son luces de ciudad.
+4. **La nave** (`src/telones/semilla.ts` y `luciernagas`): ya no hay pinos ni casas de modelo. Los árboles son puntos de luz y se reflejan en el lago; las dos personas son siluetas.
+5. **La sombra que saltaba en Marte:** de lejos el suelo era liso pero la sombra contaba montañas. Ahora el relieve crece igual para los dos (`gRel` en `src/telones/astros.ts`).
+
+**Pruebas de la cuarta vuelta, todas bien:** barrido 1–6, saltos 1–3, scroll, mano, sonido 2 y 3 (la parte del vuelo), `tsc` y `build`. Ritmo: el cuadro más caro, 15,4 ms; media 3,6. El dibujo del mundo que gira tarda unos 10 s en prepararse la primera vez en este PC (se prepara solo, antes de llegar). Celular emulado (390×844) mirado de 238 a 348.
+
+**Pruebas de la tercera vuelta:** barrido 1–6, saltos 1–3, scroll, mano, sonido 1–4, `tsc` y `build`. Ritmo: dos medidas limpias de 13,6 y 13,7 ms; con otra sesión usando la tarjeta de video hubo picos de hasta 28 ms, casi siempre en Mercurio (346–349), que es la escena con menos margen. Celular emulado (390×844) mirado de 240 a 488.
+
+**Pruebas de la segunda vuelta:** barrido 1–6, saltos 1–3, scroll, mano, ritmo (el cuadro más caro, 15 ms, en Mercurio), sonido 1–4, `tsc` y `build`. Hojas de celular (390×844) miradas de 247 a 488. En las pruebas, durante los vuelos se acepta un cambio más rápido entre cuadros (lista `vuela` en `tools/pruebas.mjs`). Sin caché, la página ya compilada abre en unos 13 segundos la primera vez en este PC, y prepara el resto mientras se ve la apertura, sin tirones.
+
+**Lo aprendido:**
+- El compilador de Windows desenrolla los bucles de los shaders: los que llaman funciones pesadas llevan `hasta(n)` (`src/motor/telon.ts`), y esas funciones se llaman desde un solo lugar. Bajó de más de cinco minutos a menos de medio.
+- **Una cámara que vuela mira hacia donde va.** Si cada cosa se queda con la mirada entera, parece un dron que levita. Para medirlo: ángulo entre la mirada y el camino, y grados de giro por tiempo.
+- **La luz se nos da mejor que los objetos.** Lo sólido hecho con modelos se ve barato; lo que convence es superficie con luz de verdad (planetas, cascos vistos de lejos) o puntos de luz.
+- **Nada de cadenas de puntos.** Una línea dibujada con puntos se rompe en cuentas cuando la cámara se acerca: las órbitas se apagan de cerca, las rutas son luces sueltas y las estelas son trazos continuos.
+- Un mundo lejano es un punto de luz que se va apagando mientras aparece su disco; si se apaga antes, parpadea.
+
+**La noche de Saturno** (24 de diciembre): la alumbran sus anillos (`gigante` en `src/telones/astros.ts`), casi nada en el ecuador y más hacia los lados. Antes era un disco negro y parecía un error.
+
+**El README** se hace con la obra misma: `node tools/readme.mjs cover cell thought turn ship hole silence universe` (de menor a mayor energía: los números suben al bajar la página, de una célula a un universo; no solo cosas enormes). La portada dura 11,4 segundos, como en toda la serie: la Tierra, la Luna, el Sol rasante y los anillos de Saturno, y ahí vuelve a salir la Tierra (su disco cae sobre el de Saturno). Son tres tramos del vuelo unidos por dos saltos a toda velocidad; con `--borrador` se ve rápido y en chico. Lo de adentro del mundo que gira no va en la portada: encierra y corta el vuelo. Las tarjetas duran 6 segundos y llevan tres líneas de texto como máximo (la herramienta se detiene si hay más).
+
+**Falta:** probarla en un celular real.
+
+---
+
+*De aquí para abajo, la historia de la versión publicada.*
+
 ## Dónde estamos
 **Fase 4 · El viaje completo, del acto 0 al VIII.** El sitio real corre (`index.html` + `src/`): un solo mundo compartido, la cámara con pivote, el reloj de potencia con su escalera y sus muros, la lámina (I), las teclas A/S/I/L, sonido básico y hojas de contactos. El viaje va de la portada al relevo a Infinito: ~338 beats, unos 10 minutos con autoplay. Capturas: `docs/fase1/` a `docs/fase4/` (`docs/fase4/viaje.jpg` es el viaje entero). El código está en github.com/drayzu/Destino; el sitio todavía no se publica (Pages apagado).
 

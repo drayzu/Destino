@@ -20,3 +20,6 @@ docs/chasis/nuevo/
 
 # the sound, rendered to be measured (api.sonar)
 docs/sonido/
+
+# renders and sheets to look at
+capturas/

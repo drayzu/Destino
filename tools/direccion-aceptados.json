@@ -1,6 +1,0 @@
-[
-  { "acto": "sistema", "tipo": "vaivén", "compas": 122.4, "razon": "El mapa: sale de la Tierra a ver el sistema entero y entra por otro camino, hacia la Luna. Es el plano que orienta todo el acto (Diego: el orden está bien)." },
-  { "acto": "sistema", "tipo": "zigzag", "compas": 133.6, "razon": "La vuelta por el lado del atardecer de la Tierra: una sola curva alrededor de un mundo, con la Luna adelante." },
-  { "acto": "sistema", "tipo": "zigzag", "compas": 136.4, "razon": "El aterrizaje en el riel de la Luna: baja, se alinea y sale disparado." },
-  { "acto": "sistema", "tipo": "cabeceo", "compas": 136.4, "razon": "Lo mismo: la mirada baja al suelo de la Luna y sube al horizonte, donde está Marte." }
-]

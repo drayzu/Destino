@@ -1,0 +1,12 @@
+:root { --ink: #ece7db; --accent: #6fe3c1; }
+* { box-sizing: border-box; margin: 0; }
+html { background: #000; scrollbar-width: none; }
+html::-webkit-scrollbar { display: none; }
+body { color: var(--ink); font-family: 'Geist Variable', system-ui, sans-serif; -webkit-font-smoothing: antialiased; overscroll-behavior: none; }
+#scene, #placa { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+#placa { pointer-events: none; }
+body.is-cap #scene, body.is-cap #placa { object-fit: contain; background: #000; }
+body.is-cap #placa { background: none; }
+#spacer { position: relative; pointer-events: none; }
+
+.sin-gl { position: fixed; inset: 0; display: grid; place-items: center; padding: 32px; text-align: center; font: italic 24px 'Instrument Serif', serif; z-index: 30; background: #000; }

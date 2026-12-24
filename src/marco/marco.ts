@@ -39,7 +39,7 @@ export const SERIE: Obra[] = [
   { id: 'infinito', n: '04', nombre: 'Infinito', q: { es: '¿Qué hay más allá?', en: 'What lies beyond?' }, color: '#c9b4ff', url: 'https://drayzu.github.io/Infinito/' },
   { id: 'mente', n: '05', nombre: 'Mente', q: { es: '¿Quién mira?', en: 'Who is watching?' }, color: '#ffd180', url: 'https://drayzu.github.io/Mente/' },
   { id: 'abismo', n: '06', nombre: 'Abismo', q: { es: '¿Para qué seguir?', en: 'Why go on?' }, color: '#ff6f91', url: 'https://drayzu.github.io/Abismo/' },
-  { id: 'vida', n: '07', nombre: 'Vida', q: { es: '¿Qué es estar vivo?', en: 'What is it to be alive?' }, color: '#ffc4a3' },
+  { id: 'vida', n: '07', nombre: 'Vida', q: { es: '¿Qué hacemos con ella?', en: 'What do we do with it?' }, color: '#ffc4a3' },
 ];
 
 const TXT: Record<Lang, Record<string, string>> = {

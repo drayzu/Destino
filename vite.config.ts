@@ -5,7 +5,7 @@ import { dirname, join, normalize, sep } from 'node:path';
 /**
  * Dev only: the page can save what they render (contact sheets, frames) into the project, so
  * captures land as files without a screenshot tool. POST /__guardar?f=docs/conceptos/x.jpg with the
- * image bytes as the body. Paths stay inside docs/ and tools/.
+ * image bytes as the body. Paths stay inside docs/ and capturas/.
  */
 function guardar(): Plugin {
   return {
@@ -15,7 +15,7 @@ function guardar(): Plugin {
         const f = new URL(req.url ?? '', 'http://x').searchParams.get('f') ?? '';
         const rel = normalize(f);
         const top = rel.split(sep)[0];
-        if (req.method !== 'POST' || (top !== 'docs' && top !== 'tools') || rel.includes('..')) {
+        if (req.method !== 'POST' || (top !== 'docs' && top !== 'capturas') || rel.includes('..')) {
           res.statusCode = 400;
           res.end('no');
           return;
@@ -36,8 +36,7 @@ function guardar(): Plugin {
 export default defineConfig({
   base: './',
   plugins: [guardar()],
-  // (a worktree may borrow node_modules from the main checkout: let its files through)
-  server: { port: 5197, fs: { allow: ['.', '../civilizacion/node_modules'] } },
+  server: { port: 5197 },
   build: {
     rollupOptions: {
       input: {

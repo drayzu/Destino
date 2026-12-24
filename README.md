@@ -1,21 +1,17 @@
 <p align="center">
-  <picture><source media="(prefers-color-scheme: dark)" type="image/avif" srcset="media/cover-dark.avif"><source media="(prefers-color-scheme: dark)" srcset="media/cover-dark.webp"><source type="image/avif" srcset="media/cover-light.avif"><img src="media/cover-light.webp" width="100%" alt="Destino — From the first thought to the last thing we could ever build. One unbroken flight from the Earth past the Moon, Mars, Venus and Mercury to the Sun."></picture>
+  <picture><source media="(prefers-color-scheme: dark)" type="image/avif" srcset="media/cover-dark.avif"><source media="(prefers-color-scheme: dark)" srcset="media/cover-dark.webp"><source type="image/avif" srcset="media/cover-light.avif"><img src="media/cover-light.webp" width="100%" alt="Destino — From the first thought to the last thing we could ever build. One flight: round the Earth and its ring of factories, low over the Moon, skimming the Sun as its light is walled in, and through the rings of Saturn, where the Earth appears again."></picture>
 </p>
 
 <p align="center">
-  <picture><source media="(prefers-color-scheme: dark)" type="image/avif" srcset="media/planets-dark.avif"><source media="(prefers-color-scheme: dark)" srcset="media/planets-dark.webp"><source type="image/avif" srcset="media/planets-light.avif"><img src="media/planets-light.webp" width="100%" alt="Planets everywhere"></picture>
+  <picture><source media="(prefers-color-scheme: dark)" type="image/avif" srcset="media/cell-dark.avif"><source media="(prefers-color-scheme: dark)" srcset="media/cell-dark.webp"><source type="image/avif" srcset="media/cell-light.avif"><img src="media/cell-light.webp" width="100%" alt="A cell that reacts"></picture>
 </p>
 
 <p align="center">
-  <picture><source media="(prefers-color-scheme: dark)" type="image/avif" srcset="media/nerves-dark.avif"><source media="(prefers-color-scheme: dark)" srcset="media/nerves-dark.webp"><source type="image/avif" srcset="media/nerves-light.avif"><img src="media/nerves-light.webp" width="100%" alt="Nerves"></picture>
+  <picture><source media="(prefers-color-scheme: dark)" type="image/avif" srcset="media/thought-dark.avif"><source media="(prefers-color-scheme: dark)" srcset="media/thought-dark.webp"><source type="image/avif" srcset="media/thought-light.avif"><img src="media/thought-light.webp" width="100%" alt="A thought"></picture>
 </p>
 
 <p align="center">
-  <picture><source media="(prefers-color-scheme: dark)" type="image/avif" srcset="media/machines-dark.avif"><source media="(prefers-color-scheme: dark)" srcset="media/machines-dark.webp"><source type="image/avif" srcset="media/machines-light.avif"><img src="media/machines-light.webp" width="100%" alt="Machines that think"></picture>
-</p>
-
-<p align="center">
-  <picture><source media="(prefers-color-scheme: dark)" type="image/avif" srcset="media/sun-dark.avif"><source media="(prefers-color-scheme: dark)" srcset="media/sun-dark.webp"><source type="image/avif" srcset="media/sun-light.avif"><img src="media/sun-light.webp" width="100%" alt="Moving the Sun"></picture>
+  <picture><source media="(prefers-color-scheme: dark)" type="image/avif" srcset="media/turn-dark.avif"><source media="(prefers-color-scheme: dark)" srcset="media/turn-dark.webp"><source type="image/avif" srcset="media/turn-light.avif"><img src="media/turn-light.webp" width="100%" alt="Worlds that turn"></picture>
 </p>
 
 <p align="center">
@@ -23,7 +19,15 @@
 </p>
 
 <p align="center">
-  <picture><source media="(prefers-color-scheme: dark)" type="image/avif" srcset="media/hole-dark.avif"><source media="(prefers-color-scheme: dark)" srcset="media/hole-dark.webp"><source type="image/avif" srcset="media/hole-light.avif"><img src="media/hole-light.webp" width="100%" alt="The last power plants"></picture>
+  <picture><source media="(prefers-color-scheme: dark)" type="image/avif" srcset="media/hole-dark.avif"><source media="(prefers-color-scheme: dark)" srcset="media/hole-dark.webp"><source type="image/avif" srcset="media/hole-light.avif"><img src="media/hole-light.webp" width="100%" alt="The last power stations"></picture>
+</p>
+
+<p align="center">
+  <picture><source media="(prefers-color-scheme: dark)" type="image/avif" srcset="media/silence-dark.avif"><source media="(prefers-color-scheme: dark)" srcset="media/silence-dark.webp"><source type="image/avif" srcset="media/silence-light.avif"><img src="media/silence-light.webp" width="100%" alt="The silence"></picture>
+</p>
+
+<p align="center">
+  <picture><source media="(prefers-color-scheme: dark)" type="image/avif" srcset="media/universe-dark.avif"><source media="(prefers-color-scheme: dark)" srcset="media/universe-dark.webp"><source type="image/avif" srcset="media/universe-light.avif"><img src="media/universe-light.webp" width="100%" alt="Making a universe"></picture>
 </p>
 
 <p align="center">
@@ -36,11 +40,10 @@
 <summary><sub>How it's made</sub></summary>
 <br>
 
-- The third piece of Horizontes (Espacio · Tiempo · Destino · Infinito): one scroll, about twelve minutes, riding a thought, a teal spark that leaves your brain, from the twenty watts it costs to the last thing a civilization could build. A clock counts the watts, the year and how far we reach, from one world to everything within reach.
-- Twelve acts, each a world at its own scale, handing over through a shared image instead of a cut, and the inner Solar System in one unbroken flight, from the Earth past the Moon, Mars and Venus to Mercury. The scroll's pace is read from the camera itself: flights take more of it, still moments less, and autoplay lasts as long as the words take to read.
-- Points of light for the bodies (the series' shared library over real maps, Solar System Scope, CC BY 4.0), and surfaces of light where points are not enough: the land inside the rings of a ship that is a world, a light sail's film, the mirror that moves the Sun, the shells of computers round a star, a ray-traced black hole.
-- Physics where it counts: aberration and Doppler at a fifth of the speed of light, braking on Alpha Centauri's light (Heller & Hippke, 2017), probes to every reachable galaxy (Armstrong & Sandberg, 2013). A plate layer gives each moment its figures and sources.
-- English and Spanish. Keys: `A` autoplay, `S` sound (made in the browser, off at the start), `I` plate, `L` language.
+- The third piece of Horizontes (Espacio · Tiempo · Destino · Infinito · Mente · Abismo · Vida): one scroll, about fifteen minutes. Your hand lights nine neurons, and that thought is carried as far as anyone could ever take it. A ladder at the right counts the watts, in powers of ten, from a single cell to everything within reach.
+- The Solar System is one place, crossed in one flight from the Earth to beyond Saturn, with no cuts and no stops. What is built stays built, and is seen from the next world. On screen the distances are shortened; the time light takes to get home, under the ladder, is the real one.
+- One swarm of a million points for what is made of light, and worlds drawn ray by ray for what is solid, all lit by the same Sun. The maps of the planets are from Solar System Scope (CC BY 4.0); the craters, the thin clouds and the Sun's surface are computed.
+- In Spanish and English (`L`). Keys: `A` autoplay, `I` the sheet of each act (what is measured, who proposed the rest, what is a drawing), `S` sound (made in the browser, off at the start).
 - TypeScript, Three.js and Vite, no framework. `npm install`, `npm run dev`; pushing to `main` deploys to GitHub Pages.
 
 </details>

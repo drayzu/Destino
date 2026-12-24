@@ -1,9 +1,10 @@
-# Destino (Horizontes) · rama `camara-nueva`
+# Destino (Horizontes)
 
-Se está rehaciendo la cámara de toda la obra, acto por acto. Antes de tocar nada, leer **CAMARA.md** (las reglas, la receta paso a paso, el guion de cada acto y lo que no se hace). CHASIS.md explica el motor y dónde está cada cosa.
+El remake de Destino, hecho en la rama local `remake` (es solo historia: no subirla). Antes de tocar nada, leer **GUION-remake.md** (la idea, las reglas, los momentos) y la primera parte de **ESTADO.md**. Lo de toda la serie está en `../PLAN.md` y `../AVANCE.md`.
 
-- El servidor ya corre en http://localhost:5197/. No arrancar otro. Las herramientas necesitan `PUERTO=5197`.
-- Un acto por sesión. El ejemplo a copiar es `chasis/actos/sistema/` (ruta en `camara.ts`).
-- Antes de dar algo por terminado: `npx tsc --noEmit -p .`, `tools/guardias.mjs`, `tools/destellos.mjs`, `tools/direccion.mjs --imagen`, y mirar las hojas de cuadros.
-- No correr prettier. No cambiar largos, textos ni orden. No hacer commits sin que Diego lo pida.
-- Responder a Diego en español, en lenguaje simple.
+- Los demás documentos (BIBLIA, CAMARA, CHASIS, DIRECCION, ESCALETA, GIRO, GUION) son de la versión anterior (`c639387`). Sirven como historia, no como reglas.
+- Servidor: `npx vite --port 5197 --strictPort` y http://localhost:5197/ (en Brave). Si ya corre, no arrancar otro.
+- Antes de dar algo por terminado: `npx tsc --noEmit`, `tools/pruebas.mjs` (barrido, saltos, scroll, mano y, solo, ritmo), `tools/cortes.mjs` y `tools/envivo.mjs` (solo) en lo que se tocó y mirar hojas de cuadros (`tools/hoja.mjs`), también en celular (`CAP=390x844`).
+- **Ni tubos, ni hilos gruesos que se retuercen, ni cadenas de puntos, ni cuerpos largos con anillos** (el porqué, en `../CLAUDE.md`). Revisar sobre todo los cambios entre formas.
+- **No publicar sin el sí de Diego**: un push a `main` sale al aire al instante. Commits sin coautoría.
+- No correr prettier. Responder a Diego en español, en lenguaje simple.
