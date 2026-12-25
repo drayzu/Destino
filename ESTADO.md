@@ -5,6 +5,9 @@
 - **Abría mal y nadie lo había medido:** en una primera visita (navegador vacío) la página quedaba congelada mientras se compilaban los 78 programas a la vez. `compileAsync` de three compila también lo invisible, así que los turnos que había no servían. Ahora se compila aparte solo lo del comienzo (unos 6 s, sin congelarse) y lo demás en el camino (`pideResto`, `alista` en `src/main.ts`). El sombreador más lento, `interior`, tarda 20 s él solo: va primero, porque no se ve hasta el minuto cuatro.
 - **Si alguien se adelanta** más allá de lo que está listo, el viaje espera en ese borde con la luz encima. Saltar al final apenas abre tarda unos 40 s (RTX 2060).
 - El idioma elegido se recuerda de una obra a otra (`idiomaInicial` en `src/marco/marco.ts`) y mientras la obra se prepara se ve una luz pequeña que respira (`marco.espera`).
+- **Fluidez** (`src/motor/fluidez.ts`): mide lo que tarda la tarjeta de video en cada cuadro y ajusta sola la nitidez de la película (de 1 a 0,48) y, si no basta, la cantidad de puntos (hasta el 40 %, con más luz cada uno); vuelve a subir cuando sobra. No toca el lienzo de la página ni las letras. Antes se achicaba todo, para siempre, y cada cambio congelaba la página unos 200 ms.
+- **Ojo al medir:** Chrome usa la tarjeta integrada (AMD) aunque la RTX 2060 esté disponible. `GPU=fuerte node tools/pruebas.mjs ritmo` mide la RTX; sin eso, la integrada. Con la RTX: media 4,9 ms; pasan de 16,6 a calidad completa 302, 344–348 (Mercurio, 33) y 716, y aligerados no. En la integrada, 18 a 25 ms en vivo; Mercurio, unos 35 durante cinco segundos.
+- El gas de las galaxias (`gas`) cuesta entre un 25 y un 50 % menos: no pide ruidos donde no hay disco. La imagen es la misma (diferencia máxima, 1 de 255).
 
 ## El remake (rama `remake`, 23 de diciembre de 2026)
 

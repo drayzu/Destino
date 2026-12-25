@@ -7,6 +7,7 @@ import * as THREE from 'three';
 import { clamp, damp, smoothstep as ss } from './engine/math';
 import { crearAgujero } from './engine/agujero';
 import { crearEscenario } from './motor/escenario';
+import { crearFluidez } from './motor/fluidez';
 import { crearEnjambre, type Par } from './motor/enjambre';
 import { crearCielo, crearLuces, type Cielo, type Luz } from './motor/luces';
 import { hornear } from './motor/horno';
@@ -196,7 +197,7 @@ const listo = (async () => {
   void resto.then(() => { rt.dispose(); todo = true; });
   // (And what is written: the browser too gets ready each kind of stroke the first time it draws one.)
   const letras = async (de: number, a: number, cada: number) => {
-    const { W, H } = escenario, c = document.createElement('canvas'), x = c.getContext('2d')!, uu = Math.min(H / 860, W / 400); c.width = W; c.height = H;
+    const W = escenario.papelW, H = escenario.papelH, c = document.createElement('canvas'), x = c.getContext('2d')!, uu = Math.min(H / 860, W / 400); c.width = W; c.height = H;
     for (let b = de, n = 1; b < a; b += cada, n++) {
       escrito(x, uu, W, H, b, { mano: [W / 2, H / 2], t: b, reposo: marco.reposo, calma: calma.matches, lamina: 0 });
       if (n % 24 === 0) { (await createImageBitmap(c)).close(); x.clearRect(0, 0, W, H); if (pronto && cada > 1) await new Promise((q) => setTimeout(q, 30)); }
@@ -454,9 +455,12 @@ function cuadro(P: number, t: number, dt: number) {
   const fA = A.film ?? FILM, fB = en && B ? (B.film ?? FILM) : fA;
   escenario.bloom.strength = mez(fA[0], fB[0], k); escenario.bloom.radius = mez(fA[1], fB[1], k); escenario.bloom.threshold = mez(fA[2], fB[2], k); renderer.toneMappingExposure = mez(fA[3], fB[3], k);
   escenario.acabado.uniforms.uCalor.value = calma.matches ? 0 : calorEn(P);
+  if (!fijo && compilado) fluidez.antes();
   escenario.render(t);
+  if (!fijo) fluidez.despues();
 
-  // ---- The words.
+  // ---- The words, on their own sheet: as sharp as the page, whatever the film is.
+  { const W = escenario.papelW, H = escenario.papelH;
   const uu = Math.min(H / 860, W / 400);
   if (plate.width !== W || plate.height !== H) { plate.width = W; plate.height = H; limpia = true; }
   g.setTransform(1, 0, 0, 1, 0, 0);
@@ -467,21 +471,13 @@ function cuadro(P: number, t: number, dt: number) {
   laminaK = damp(laminaK, laminaAbierta ? 1 : 0, 9, dt);
   lamina(g, uu, W, H, LAMINAS.filter(([d]) => P >= d).at(-1)![1][lang], laminaK, lang);
   if (params.has('beat')) { g.font = FONT.mono(12 * uu); g.fillStyle = ink(0.7); g.fillText(`beat ${P.toFixed(1)}`, 44 * uu, 96 * uu); }
+  }
 }
 
 // ---------------------------------------------------------------- keeping up
 
-/** If the machine cannot keep up, first the film gets smaller, then the swarm. */
-let lentos = 0, mediaMs = 16;
-function alcanza(dt: number) {
-  if (fijo || document.hidden || !compilado || dt > 0.09) return;
-  mediaMs = mez(mediaMs, dt * 1000, 0.05);
-  lentos = mediaMs > 21.5 ? lentos + 1 : Math.max(0, lentos - 2);
-  if (lentos < 50) return;
-  lentos = 0; mediaMs = 16;
-  if (escenario.dpr > 0.8) escenario.dpr = Math.max(0.75, escenario.dpr * 0.82);
-  else if (vivos > 170000) { vivos = Math.round(vivos * 0.65); ajustarGana(); }
-}
+/** If the machine cannot keep up, first the film gets less sharp, then the swarm smaller. */
+const fluidez = crearFluidez(escenario, (parte) => { vivos = Math.round(cuantos * parte); ajustarGana(); });
 
 /** What this piece leaves in the light you carry through the series: your thought (its nine places). */
 let llevada = false;
@@ -512,7 +508,7 @@ function bucle(now: number) {
   if (Math.abs(P - va) < 0.0005) P = quieta ?? va;
   if (sonido.on) sonido.update({ escena: escenaEn(P), ritmo: dt > 0 ? (P - Pa) / dt : 0, salto: Math.abs(P - Pa) > 2, tiempo: now / 1000 });
   cuadro(P, now / 1000, dt); numero(P);
-  alcanza(dt);
+  if (!fijo) fluidez.sigue(dt);
   if (P > 781) llevar();
   marco.update({ p: P / FIN, playing: auto, cromo: ss(33, 36, P) * (1 - ss(59, 60, P) * (1 - ss(65, 66, P))) * (1 - ss(677, 680, P) * (1 - ss(702, 704, P))), inicio: compilado ? 1 - ss(0.1, 0.9, P) : 0, fin: ss(783.4, 785.4, P) });
   requestAnimationFrame(bucle);
@@ -542,7 +538,7 @@ const api = {
   get total() { return FIN; },
   get P() { return P; },
   get estreno() { return ESTRENO; },
-  get estado() { return { dpr: escenario.dpr, vivos, ms: +mediaMs.toFixed(1), auto, elegidas: [...elegidas] }; },
+  get estado() { return { dpr: escenario.dpr, vivos, ...fluidez.estado, auto, elegidas: [...elegidas] }; },
   pxDe: (b: number) => b * PX,
   tramos: () => TRAMOS.map((t) => [t.id, t.desde]),
   grabar() { grabando = true; }, foto,
@@ -573,6 +569,13 @@ const api = {
     for (let j = 0; j < n; j++) cuadro(b, 50 + j / 60, 1 / 60);
     fin();
     return (performance.now() - t0) / n;
+  },
+  /** What each backdrop on at beat `b` costs: the frame without it. */
+  pesos(b: number, n = 4) { api.ritmo(b, 1); const hay = telones.grupo.children.filter((m) => m.visible), todo = api.ritmo(b, n); return [['todo', +todo.toFixed(1)], ...hay.map((m) => { const l = m.layers.mask; m.layers.mask = 0; const x = api.ritmo(b, n); m.layers.mask = l; return [m.name, +(todo - x).toFixed(1)]; })]; },
+  /** The same with a film less sharp, and with fewer points. */
+  costo(b: number, n = 4, nitidez = 1, parte = 1) {
+    const antes = [escenario.nitidez, vivos]; escenario.nitidez = nitidez; vivos = Math.round(cuantos * parte); ajustarGana();
+    const ms = api.ritmo(b, n); [escenario.nitidez, vivos] = antes; ajustarGana(); return ms;
   },
   momentos: () => ROTULOS.map(([d, , n]) => [d, n[0]]),
   async sonar(desde = 0, hasta = FIN, nombre = 'viaje') {
