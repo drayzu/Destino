@@ -138,49 +138,72 @@ async function estrenar(cosas: THREE.Object3D[], rt: THREE.WebGLRenderTarget, pa
 
 /** Every solid baked and every program compiled at the start: the journey never waits for one. */
 let compilado = false;
+/** From which beat to which it can be drawn already, and whether that is all of it. */
+const lista: [number, number] = [0, 0];
+let todo = false;
+/** The visitor is at the edge of it, waiting. */
+let esperando = false;
 const listo = (async () => {
   const horno = hornear(renderer, SDF_CEREBRO, [V(-0.9, -1.0, -1.1), V(0.9, 0.85, 1.1)], 1024).then((h) => { fijos.tCerP.value = h.pos; fijos.tCerN.value = h.nor; });
   const rt = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, depthBuffer: false });
   /** The backdrops a stretch uses. */
   const suyos = (x: Tramo) => new Set([...[0, 1, 2, 4, 7, 10, 14, 18, 24, 30].flatMap((b) => (x.telones?.(b, 0) ?? []).map(([n]) => n)), ...(x.astros ? ASTROS.map((a) => a.nombre as string) : [])]);
-  /** Compiles what is needed from one beat to another. */
-  const tanda = (de: number, a: number) => {
-    TRAMOS.forEach((x, i) => { const p = pares[i], va = x.desde >= de && x.desde < a; if (p) p.pts.visible = va; if (va) telones.encender(suyos(x)); });
-    hoyo.mesh.visible = de > 0; renderer.setRenderTarget(rt); const l = renderer.compileAsync(scene, camera); renderer.setRenderTarget(null);
-    for (const p of pares) if (p) p.pts.visible = false;
-    hoyo.mesh.visible = false; telones.apagar(); return l;
-  };
-  // (The opening first: it can begin while the rest, in order, is still being made ready. Jumping ahead waits for everything.)
-  const desde = Number(params.get('p') ?? 0) || scrollY / 400, pronto = desde < 30 && !params.has('debug');
-  /** All there is to draw from one beat to another. */
+  /** All there is to draw from one beat to another, and the stretches it touches on each side. */
   const cosas = (de: number, a: number): THREE.Object3D[] => {
-    const hay = new Set<string>(), o: THREE.Object3D[] = [];
-    TRAMOS.forEach((x, i) => { if (x.desde < de || x.desde >= a) return; const p = pares[i]; if (p) o.push(p.pts); for (const n of suyos(x)) hay.add(n); });
+    const hay = new Set<string>(), o: THREE.Object3D[] = [cielo.malla, hilos.malla, luces.malla], i1 = Math.min(TRAMOS.length - 1, donde(Math.min(a, FIN) - 0.01).i + 1);
+    for (let i = Math.max(0, donde(de).i - 1); i <= i1; i++) { const p = pares[i]; if (p) o.push(p.pts); for (const n of suyos(TRAMOS[i])) hay.add(n); }
     for (const m of telones.grupo.children) if (hay.has(m.name)) o.push(m);
-    if (de > 0) o.push(hoyo.mesh); else o.push(cielo.malla, hilos.malla, luces.malla);
+    if (a > 655 && de < 680) o.push(hoyo.mesh);
     return o;
+  };
+  const cuadroMas = () => new Promise((r) => (document.hidden ? setTimeout(r, 30) : requestAnimationFrame(r)));
+  /** Compiles it. (Apart, in a scene with nothing else: three compiles what is not visible too, and all the piece at once kept the card half a minute.) */
+  const pide = (o: THREE.Object3D[]) => {
+    const solo = new THREE.Scene(); solo.children = o;
+    renderer.setRenderTarget(rt); const l = renderer.compileAsync(solo, camera); renderer.setRenderTarget(null); return l;
+  };
+  // (Where the visitor comes in goes first: it can begin while the rest is still being made ready. Going past what is ready waits at its edge, `lista`.)
+  const TANDAS = [[0, 70], [70, 200], [200, 330], [330, 480], [480, FIN + 1]];
+  const desde = clamp(num('p', 0) || num('ver', 0) || scrollY / 400, 0, FIN), pronto = !params.has('debug'), k0 = TANDAS.findIndex(([, a]) => desde < a);
+  const pedidas = new Map<THREE.Object3D, Promise<unknown>>();
+  /** On the way they are asked for one at a time, a few at once: each takes the card a moment to read, and all together they stopped the picture for five seconds. (Whoever is waiting at the edge has nothing moving to spoil: then, all at once.) The slowest goes first: it takes twenty seconds by itself, and is not seen until the fourth minute. */
+  const pideResto = async () => {
+    let vuelan = 0; const o = cosas(0, FIN + 1).filter((x) => !pedidas.has(x)), orden = TANDAS.slice(k0).concat(TANDAS.slice(0, k0).reverse()).flatMap(([de, a]) => cosas(de, a));
+    o.sort((x, y) => +(y.name === 'interior') - +(x.name === 'interior') || orden.indexOf(x) - orden.indexOf(y));
+    const suelta = new Map(o.map((x) => { let ya!: () => void; const p = new Promise<void>((f) => (ya = f)); pedidas.set(x, p); return [x, ya] as const; }));
+    for (const x of o) { while (vuelan >= 4 && !esperando) await cuadroMas(); vuelan++; void pide([x]).then(() => { vuelan--; suelta.get(x)!(); }); if (!esperando) { await cuadroMas(); await cuadroMas(); } }
+  };
+  const tanda = async (de: number, a: number, enCamino: boolean) => {
+    const o = cosas(de, a);
+    if (enCamino) return void (await Promise.all(o.map((x) => pedidas.get(x))));
+    const p = pide(o.filter((x) => !pedidas.has(x))); o.forEach((x) => pedidas.set(x, p)); await p;
   };
   // (A map that has not come yet cannot be got ready.)
   const mapasYa = async () => { while (faltan.size) await new Promise((r) => setTimeout(r, 40)); };
-  const cuadroMas = () => new Promise((r) => requestAnimationFrame(r));
-  await Promise.all([tanda(0, 70), horno]);
-  await estrenar(cosas(0, 70), rt, async () => {});
-  const resto = (async () => { for (const [a, b] of [[70, 200], [200, 330], [330, 480], [480, 1e9]]) { await tanda(a, b); await mapasYa(); await estrenar(cosas(a, b), rt, pronto ? cuadroMas : async () => {}); if (pronto) await new Promise((r) => setTimeout(r, 60)); } })();
-  if (!pronto) await resto;
-  await mapasYa();
-  void resto.then(() => rt.dispose());
+  const alista = async (k: number, pausa: () => Promise<unknown>) => {
+    const [de, a] = TANDAS[k]; await tanda(de, a, pronto && k !== k0); if (k) await horno; if (cosas(de, a).some((o) => mapas[o.name])) await mapasYa(); await estrenar(cosas(de, a), rt, pausa);
+    lista[0] = Math.min(lista[0], de); lista[1] = Math.max(lista[1], a);
+  };
+  lista[0] = lista[1] = desde;
+  await alista(k0, async () => {});
   // (Asked for by name: the plate is a canvas, and a canvas does not wait for a letter it has never used.)
   await Promise.all(['40px "Instrument Serif"', 'italic 40px "Instrument Serif"', '500 16px "Geist Variable"', '500 11px "Geist Mono Variable"'].map((f) => document.fonts.load(f, 'aé¿·')));
+  // (The film has programs of its own: they are asked for here. The rest is not, until the piece is on the screen: whatever comes after it would wait for all of it.)
+  cuadro(desde, performance.now() / 1000, 1 / 60);
+  const otras = [...TANDAS.keys()].filter((k) => k > k0).concat([...TANDAS.keys()].filter((k) => k < k0).reverse());
+  const resto = (async () => { while (pronto && !compilado) await new Promise((r) => setTimeout(r, 60)); if (pronto) { await new Promise((r) => setTimeout(r, 1200)); void pideResto(); } for (const k of otras) { await alista(k, pronto ? cuadroMas : async () => {}); if (pronto) await new Promise((r) => setTimeout(r, 60)); } await horno; await mapasYa(); })();
+  if (!pronto) await resto;
+  void resto.then(() => { rt.dispose(); todo = true; });
   // (And what is written: the browser too gets ready each kind of stroke the first time it draws one.)
   const letras = async (de: number, a: number, cada: number) => {
     const { W, H } = escenario, c = document.createElement('canvas'), x = c.getContext('2d')!, uu = Math.min(H / 860, W / 400); c.width = W; c.height = H;
     for (let b = de, n = 1; b < a; b += cada, n++) {
       escrito(x, uu, W, H, b, { mano: [W / 2, H / 2], t: b, reposo: marco.reposo, calma: calma.matches, lamina: 0 });
-      if (n % 24 === 0) { (await createImageBitmap(c)).close(); x.clearRect(0, 0, W, H); if (pronto && de > 0) await new Promise((q) => setTimeout(q, 30)); }
+      if (n % 24 === 0) { (await createImageBitmap(c)).close(); x.clearRect(0, 0, W, H); if (pronto && cada > 1) await new Promise((q) => setTimeout(q, 30)); }
     }
     (await createImageBitmap(c)).close();
   };
-  await letras(0, 70, 0.5); const demas = letras(70, FIN, 1.5); if (!pronto) await demas;
+  await letras(TANDAS[k0][0], Math.min(TANDAS[k0][0] + 70, FIN), 0.5); const demas = (async () => { await resto; await letras(0, FIN, 1.5); })(); if (!pronto) await demas;
   compilado = true; document.documentElement.dataset.listo = '1';
 })();
 
@@ -220,6 +243,7 @@ const marco = crearMarco({
     idioma: () => { const q = new URLSearchParams(location.search); q.set('lang', lang === 'es' ? 'en' : 'es'); q.set('p', meta.toFixed(1)); location.search = q.toString(); },
   },
 });
+marco.espera(listo);
 
 // ---------------------------------------------------------------- the visitor
 
@@ -473,14 +497,19 @@ function bucle(now: number) {
   if (grabando) return;
   const dt = clamp((now - antes) / 1000, 0, 0.1);
   antes = now;
+  // (Nothing is drawn before its programs are ready: a single picture asked for too soon stops the page until all of them are.)
+  if (!compilado) { P = quieta ?? meta; requestAnimationFrame(bucle); return; }
   if (auto && compilado) {
     meta = Math.min(FIN, meta + dt * RITMO);
     scrollTo(0, meta * PX);
     if (meta >= FIN) auto = false;
   }
   const Pa = P;
-  P = quieta ?? damp(P, meta, 4.2, dt);
-  if (Math.abs(P - meta) < 0.0005) P = quieta ?? meta;
+  // (Past what is ready, it waits there, with the light of the opening.)
+  const va = todo ? meta : clamp(meta, lista[0], lista[1] - 0.05);
+  if (va !== meta && Math.abs(P - va) < 1 && !esperando) { esperando = true; const [a, b] = lista; marco.espera((async () => { while (!todo && lista[0] === a && lista[1] === b) await new Promise((r) => setTimeout(r, 60)); esperando = false; })(), false); }
+  P = quieta ?? damp(P, va, 4.2, dt);
+  if (Math.abs(P - va) < 0.0005) P = quieta ?? va;
   if (sonido.on) sonido.update({ escena: escenaEn(P), ritmo: dt > 0 ? (P - Pa) / dt : 0, salto: Math.abs(P - Pa) > 2, tiempo: now / 1000 });
   cuadro(P, now / 1000, dt); numero(P);
   alcanza(dt);

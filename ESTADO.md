@@ -1,5 +1,11 @@
 # Destino · estado
 
+## 25 de diciembre de 2026 (asistente; rama local `serie`, sin subir)
+
+- **Abría mal y nadie lo había medido:** en una primera visita (navegador vacío) la página quedaba congelada mientras se compilaban los 78 programas a la vez. `compileAsync` de three compila también lo invisible, así que los turnos que había no servían. Ahora se compila aparte solo lo del comienzo (unos 6 s, sin congelarse) y lo demás en el camino (`pideResto`, `alista` en `src/main.ts`). El sombreador más lento, `interior`, tarda 20 s él solo: va primero, porque no se ve hasta el minuto cuatro.
+- **Si alguien se adelanta** más allá de lo que está listo, el viaje espera en ese borde con la luz encima. Saltar al final apenas abre tarda unos 40 s (RTX 2060).
+- El idioma elegido se recuerda de una obra a otra (`idiomaInicial` en `src/marco/marco.ts`) y mientras la obra se prepara se ve una luz pequeña que respira (`marco.espera`).
+
 ## El remake (rama `remake`, 23 de diciembre de 2026)
 
 **Rehecha y probada.** 787 tiempos, unos quince minutos y medio con `A`. La idea y las reglas: `GUION-remake.md`. Hojas del viaje: `docs/remake/viaje-1..3.jpg`.
