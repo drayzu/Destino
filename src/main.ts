@@ -7,6 +7,7 @@ import * as THREE from 'three';
 import { clamp, damp, smoothstep as ss } from './engine/math';
 import { crearAgujero } from './engine/agujero';
 import { crearEscenario } from './motor/escenario';
+import { crearFluidez } from './motor/fluidez';
 import { crearEnjambre, type Par } from './motor/enjambre';
 import { crearCielo, crearLuces, type Cielo, type Luz } from './motor/luces';
 import { hornear } from './motor/horno';
@@ -23,7 +24,7 @@ import { luzDeCiudades, sitios } from './ciudad-luces';
 import { dibujar, escalera, FONT, ink, lamina, pista, titulo, type Mundo } from './placa';
 import { ROTULOS, type Lang } from './textos';
 import { LAMINAS } from './laminas';
-import { crearMarco } from './marco/marco';
+import { crearMarco, idiomaInicial } from './marco/marco';
 import { sonido, escenaEn, sinEscena } from './sonido';
 import mapaTierra from './texturas/4k_earth_daymap.jpg';
 import mapaNubes from './texturas/4k_earth_clouds.jpg';
@@ -53,7 +54,7 @@ const num = (k: string, d: number) => { const v = Number(params.get(k)); return 
 const capM = /^(\d+)x(\d+)$/.exec(params.get('cap') ?? '');
 const fijo = capM ? { w: +capM[1], h: +capM[2] } : null;
 if (fijo) document.body.classList.add('is-cap');
-const lang: Lang = params.get('lang') === 'en' ? 'en' : 'es';
+const lang: Lang = idiomaInicial();
 document.documentElement.lang = lang;
 const tactil = matchMedia('(pointer: coarse)').matches;
 const calma = matchMedia('(prefers-reduced-motion: reduce)');
@@ -138,49 +139,72 @@ async function estrenar(cosas: THREE.Object3D[], rt: THREE.WebGLRenderTarget, pa
 
 /** Every solid baked and every program compiled at the start: the journey never waits for one. */
 let compilado = false;
+/** From which beat to which it can be drawn already, and whether that is all of it. */
+const lista: [number, number] = [0, 0];
+let todo = false;
+/** The visitor is at the edge of it, waiting. */
+let esperando = false;
 const listo = (async () => {
   const horno = hornear(renderer, SDF_CEREBRO, [V(-0.9, -1.0, -1.1), V(0.9, 0.85, 1.1)], 1024).then((h) => { fijos.tCerP.value = h.pos; fijos.tCerN.value = h.nor; });
   const rt = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, depthBuffer: false });
   /** The backdrops a stretch uses. */
   const suyos = (x: Tramo) => new Set([...[0, 1, 2, 4, 7, 10, 14, 18, 24, 30].flatMap((b) => (x.telones?.(b, 0) ?? []).map(([n]) => n)), ...(x.astros ? ASTROS.map((a) => a.nombre as string) : [])]);
-  /** Compiles what is needed from one beat to another. */
-  const tanda = (de: number, a: number) => {
-    TRAMOS.forEach((x, i) => { const p = pares[i], va = x.desde >= de && x.desde < a; if (p) p.pts.visible = va; if (va) telones.encender(suyos(x)); });
-    hoyo.mesh.visible = de > 0; renderer.setRenderTarget(rt); const l = renderer.compileAsync(scene, camera); renderer.setRenderTarget(null);
-    for (const p of pares) if (p) p.pts.visible = false;
-    hoyo.mesh.visible = false; telones.apagar(); return l;
-  };
-  // (The opening first: it can begin while the rest, in order, is still being made ready. Jumping ahead waits for everything.)
-  const desde = Number(params.get('p') ?? 0) || scrollY / 400, pronto = desde < 30 && !params.has('debug');
-  /** All there is to draw from one beat to another. */
+  /** All there is to draw from one beat to another, and the stretches it touches on each side. */
   const cosas = (de: number, a: number): THREE.Object3D[] => {
-    const hay = new Set<string>(), o: THREE.Object3D[] = [];
-    TRAMOS.forEach((x, i) => { if (x.desde < de || x.desde >= a) return; const p = pares[i]; if (p) o.push(p.pts); for (const n of suyos(x)) hay.add(n); });
+    const hay = new Set<string>(), o: THREE.Object3D[] = [cielo.malla, hilos.malla, luces.malla], i1 = Math.min(TRAMOS.length - 1, donde(Math.min(a, FIN) - 0.01).i + 1);
+    for (let i = Math.max(0, donde(de).i - 1); i <= i1; i++) { const p = pares[i]; if (p) o.push(p.pts); for (const n of suyos(TRAMOS[i])) hay.add(n); }
     for (const m of telones.grupo.children) if (hay.has(m.name)) o.push(m);
-    if (de > 0) o.push(hoyo.mesh); else o.push(cielo.malla, hilos.malla, luces.malla);
+    if (a > 655 && de < 680) o.push(hoyo.mesh);
     return o;
+  };
+  const cuadroMas = () => new Promise((r) => (document.hidden ? setTimeout(r, 30) : requestAnimationFrame(r)));
+  /** Compiles it. (Apart, in a scene with nothing else: three compiles what is not visible too, and all the piece at once kept the card half a minute.) */
+  const pide = (o: THREE.Object3D[]) => {
+    const solo = new THREE.Scene(); solo.children = o;
+    renderer.setRenderTarget(rt); const l = renderer.compileAsync(solo, camera); renderer.setRenderTarget(null); return l;
+  };
+  // (Where the visitor comes in goes first: it can begin while the rest is still being made ready. Going past what is ready waits at its edge, `lista`.)
+  const TANDAS = [[0, 70], [70, 200], [200, 330], [330, 480], [480, FIN + 1]];
+  const desde = clamp(num('p', 0) || num('ver', 0) || scrollY / 400, 0, FIN), pronto = !params.has('debug'), k0 = TANDAS.findIndex(([, a]) => desde < a);
+  const pedidas = new Map<THREE.Object3D, Promise<unknown>>();
+  /** On the way they are asked for one at a time, a few at once: each takes the card a moment to read, and all together they stopped the picture for five seconds. (Whoever is waiting at the edge has nothing moving to spoil: then, all at once.) The slowest goes first: it takes twenty seconds by itself, and is not seen until the fourth minute. */
+  const pideResto = async () => {
+    let vuelan = 0; const o = cosas(0, FIN + 1).filter((x) => !pedidas.has(x)), orden = TANDAS.slice(k0).concat(TANDAS.slice(0, k0).reverse()).flatMap(([de, a]) => cosas(de, a));
+    o.sort((x, y) => +(y.name === 'interior') - +(x.name === 'interior') || orden.indexOf(x) - orden.indexOf(y));
+    const suelta = new Map(o.map((x) => { let ya!: () => void; const p = new Promise<void>((f) => (ya = f)); pedidas.set(x, p); return [x, ya] as const; }));
+    for (const x of o) { while (vuelan >= 4 && !esperando) await cuadroMas(); vuelan++; void pide([x]).then(() => { vuelan--; suelta.get(x)!(); }); if (!esperando) { await cuadroMas(); await cuadroMas(); } }
+  };
+  const tanda = async (de: number, a: number, enCamino: boolean) => {
+    const o = cosas(de, a);
+    if (enCamino) return void (await Promise.all(o.map((x) => pedidas.get(x))));
+    const p = pide(o.filter((x) => !pedidas.has(x))); o.forEach((x) => pedidas.set(x, p)); await p;
   };
   // (A map that has not come yet cannot be got ready.)
   const mapasYa = async () => { while (faltan.size) await new Promise((r) => setTimeout(r, 40)); };
-  const cuadroMas = () => new Promise((r) => requestAnimationFrame(r));
-  await Promise.all([tanda(0, 70), horno]);
-  await estrenar(cosas(0, 70), rt, async () => {});
-  const resto = (async () => { for (const [a, b] of [[70, 200], [200, 330], [330, 480], [480, 1e9]]) { await tanda(a, b); await mapasYa(); await estrenar(cosas(a, b), rt, pronto ? cuadroMas : async () => {}); if (pronto) await new Promise((r) => setTimeout(r, 60)); } })();
-  if (!pronto) await resto;
-  await mapasYa();
-  void resto.then(() => rt.dispose());
+  const alista = async (k: number, pausa: () => Promise<unknown>) => {
+    const [de, a] = TANDAS[k]; await tanda(de, a, pronto && k !== k0); if (k) await horno; if (cosas(de, a).some((o) => mapas[o.name])) await mapasYa(); await estrenar(cosas(de, a), rt, pausa);
+    lista[0] = Math.min(lista[0], de); lista[1] = Math.max(lista[1], a);
+  };
+  lista[0] = lista[1] = desde;
+  await alista(k0, async () => {});
   // (Asked for by name: the plate is a canvas, and a canvas does not wait for a letter it has never used.)
   await Promise.all(['40px "Instrument Serif"', 'italic 40px "Instrument Serif"', '500 16px "Geist Variable"', '500 11px "Geist Mono Variable"'].map((f) => document.fonts.load(f, 'aé¿·')));
+  // (The film has programs of its own: they are asked for here. The rest is not, until the piece is on the screen: whatever comes after it would wait for all of it.)
+  cuadro(desde, performance.now() / 1000, 1 / 60);
+  const otras = [...TANDAS.keys()].filter((k) => k > k0).concat([...TANDAS.keys()].filter((k) => k < k0).reverse());
+  const resto = (async () => { while (pronto && !compilado) await new Promise((r) => setTimeout(r, 60)); if (pronto) { await new Promise((r) => setTimeout(r, 1200)); void pideResto(); } for (const k of otras) { await alista(k, pronto ? cuadroMas : async () => {}); if (pronto) await new Promise((r) => setTimeout(r, 60)); } await horno; await mapasYa(); })();
+  if (!pronto) await resto;
+  void resto.then(() => { rt.dispose(); todo = true; });
   // (And what is written: the browser too gets ready each kind of stroke the first time it draws one.)
   const letras = async (de: number, a: number, cada: number) => {
-    const { W, H } = escenario, c = document.createElement('canvas'), x = c.getContext('2d')!, uu = Math.min(H / 860, W / 400); c.width = W; c.height = H;
+    const W = escenario.papelW, H = escenario.papelH, c = document.createElement('canvas'), x = c.getContext('2d')!, uu = Math.min(H / 860, W / 400); c.width = W; c.height = H;
     for (let b = de, n = 1; b < a; b += cada, n++) {
       escrito(x, uu, W, H, b, { mano: [W / 2, H / 2], t: b, reposo: marco.reposo, calma: calma.matches, lamina: 0 });
-      if (n % 24 === 0) { (await createImageBitmap(c)).close(); x.clearRect(0, 0, W, H); if (pronto && de > 0) await new Promise((q) => setTimeout(q, 30)); }
+      if (n % 24 === 0) { (await createImageBitmap(c)).close(); x.clearRect(0, 0, W, H); if (pronto && cada > 1) await new Promise((q) => setTimeout(q, 30)); }
     }
     (await createImageBitmap(c)).close();
   };
-  await letras(0, 70, 0.5); const demas = letras(70, FIN, 1.5); if (!pronto) await demas;
+  await letras(TANDAS[k0][0], Math.min(TANDAS[k0][0] + 70, FIN), 0.5); const demas = (async () => { await resto; await letras(0, FIN, 1.5); })(); if (!pronto) await demas;
   compilado = true; document.documentElement.dataset.listo = '1';
 })();
 
@@ -430,9 +454,12 @@ function cuadro(P: number, t: number, dt: number) {
   const fA = A.film ?? FILM, fB = en && B ? (B.film ?? FILM) : fA;
   escenario.bloom.strength = mez(fA[0], fB[0], k); escenario.bloom.radius = mez(fA[1], fB[1], k); escenario.bloom.threshold = mez(fA[2], fB[2], k); renderer.toneMappingExposure = mez(fA[3], fB[3], k);
   escenario.acabado.uniforms.uCalor.value = calma.matches ? 0 : calorEn(P);
+  if (!fijo && compilado) fluidez.antes();
   escenario.render(t);
+  if (!fijo) fluidez.despues();
 
-  // ---- The words.
+  // ---- The words, on their own sheet: as sharp as the page, whatever the film is.
+  { const W = escenario.papelW, H = escenario.papelH;
   const uu = Math.min(H / 860, W / 400);
   if (plate.width !== W || plate.height !== H) { plate.width = W; plate.height = H; limpia = true; }
   g.setTransform(1, 0, 0, 1, 0, 0);
@@ -443,21 +470,13 @@ function cuadro(P: number, t: number, dt: number) {
   laminaK = damp(laminaK, laminaAbierta ? 1 : 0, 9, dt);
   lamina(g, uu, W, H, LAMINAS.filter(([d]) => P >= d).at(-1)![1][lang], laminaK, lang);
   if (params.has('beat')) { g.font = FONT.mono(12 * uu); g.fillStyle = ink(0.7); g.fillText(`beat ${P.toFixed(1)}`, 44 * uu, 96 * uu); }
+  }
 }
 
 // ---------------------------------------------------------------- keeping up
 
-/** If the machine cannot keep up, first the film gets smaller, then the swarm. */
-let lentos = 0, mediaMs = 16;
-function alcanza(dt: number) {
-  if (fijo || document.hidden || !compilado || dt > 0.09) return;
-  mediaMs = mez(mediaMs, dt * 1000, 0.05);
-  lentos = mediaMs > 21.5 ? lentos + 1 : Math.max(0, lentos - 2);
-  if (lentos < 50) return;
-  lentos = 0; mediaMs = 16;
-  if (escenario.dpr > 0.8) escenario.dpr = Math.max(0.75, escenario.dpr * 0.82);
-  else if (vivos > 170000) { vivos = Math.round(vivos * 0.65); ajustarGana(); }
-}
+/** If the machine cannot keep up, first the film gets less sharp, then the swarm smaller. */
+const fluidez = crearFluidez(escenario, 0.75, (parte) => { vivos = Math.round(cuantos * parte); ajustarGana(); }, cuantos > 170000 ? Math.max(0.43, 110000 / cuantos) : 1);
 
 /** What this piece leaves in the light you carry through the series: your thought (its nine places). */
 let llevada = false;
@@ -473,17 +492,22 @@ function bucle(now: number) {
   if (grabando) return;
   const dt = clamp((now - antes) / 1000, 0, 0.1);
   antes = now;
+  // (Nothing is drawn before its programs are ready: a single picture asked for too soon stops the page until all of them are.)
+  if (!compilado) { P = quieta ?? meta; requestAnimationFrame(bucle); return; }
   if (auto && compilado) {
     meta = Math.min(FIN, meta + dt * RITMO);
     scrollTo(0, meta * PX);
     if (meta >= FIN) auto = false;
   }
   const Pa = P;
-  P = quieta ?? damp(P, meta, 4.2, dt);
-  if (Math.abs(P - meta) < 0.0005) P = quieta ?? meta;
+  // (Past what is ready, it waits there.)
+  const va = todo ? meta : clamp(meta, lista[0], lista[1] - 0.05);
+  if (va !== meta && Math.abs(P - va) < 1 && !esperando) { esperando = true; const [a, b] = lista; void (async () => { while (!todo && lista[0] === a && lista[1] === b) await new Promise((r) => setTimeout(r, 60)); esperando = false; })(); }
+  P = quieta ?? damp(P, va, 4.2, dt);
+  if (Math.abs(P - va) < 0.0005) P = quieta ?? va;
   if (sonido.on) sonido.update({ escena: escenaEn(P), ritmo: dt > 0 ? (P - Pa) / dt : 0, salto: Math.abs(P - Pa) > 2, tiempo: now / 1000 });
   cuadro(P, now / 1000, dt); numero(P);
-  alcanza(dt);
+  if (!fijo) fluidez.sigue(dt);
   if (P > 781) llevar();
   marco.update({ p: P / FIN, playing: auto, cromo: ss(33, 36, P) * (1 - ss(59, 60, P) * (1 - ss(65, 66, P))) * (1 - ss(677, 680, P) * (1 - ss(702, 704, P))), inicio: compilado ? 1 - ss(0.1, 0.9, P) : 0, fin: ss(783.4, 785.4, P) });
   requestAnimationFrame(bucle);
@@ -513,7 +537,7 @@ const api = {
   get total() { return FIN; },
   get P() { return P; },
   get estreno() { return ESTRENO; },
-  get estado() { return { dpr: escenario.dpr, vivos, ms: +mediaMs.toFixed(1), auto, elegidas: [...elegidas] }; },
+  get estado() { return { dpr: escenario.dpr, vivos, ...fluidez.estado, auto, elegidas: [...elegidas] }; },
   pxDe: (b: number) => b * PX,
   tramos: () => TRAMOS.map((t) => [t.id, t.desde]),
   grabar() { grabando = true; }, foto,
@@ -544,6 +568,13 @@ const api = {
     for (let j = 0; j < n; j++) cuadro(b, 50 + j / 60, 1 / 60);
     fin();
     return (performance.now() - t0) / n;
+  },
+  /** What each backdrop on at beat `b` costs: the frame without it. */
+  pesos(b: number, n = 4) { api.ritmo(b, 1); const hay = telones.grupo.children.filter((m) => m.visible), todo = api.ritmo(b, n); return [['todo', +todo.toFixed(1)], ...hay.map((m) => { const l = m.layers.mask; m.layers.mask = 0; const x = api.ritmo(b, n); m.layers.mask = l; return [m.name, +(todo - x).toFixed(1)]; })]; },
+  /** The same with a film less sharp, and with fewer points. */
+  costo(b: number, n = 4, nitidez = 1, parte = 1) {
+    const antes = [escenario.nitidez, vivos]; escenario.nitidez = nitidez; vivos = Math.round(cuantos * parte); ajustarGana();
+    const ms = api.ritmo(b, n); [escenario.nitidez, vivos] = antes; ajustarGana(); return ms;
   },
   momentos: () => ROTULOS.map(([d, , n]) => [d, n[0]]),
   async sonar(desde = 0, hasta = FIN, nombre = 'viaje') {

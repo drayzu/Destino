@@ -1,5 +1,15 @@
 # Destino · estado
 
+## 25 y 26 de diciembre de 2026 (asistente; publicada el 26)
+
+- **26 de diciembre · la imagen no se toca** (Diego: «siempre y cuando no afecten en nada a lo visual»). Comparada cuadro a cuadro con la publicada, en computador y a tamaño de celular. Se quitaron la luz de espera y el fundido al abrir. La fluidez solo cede si la lentitud dura (menos de unos 46 cuadros por segundo, 50 cuadros seguidos) y nunca baja más que la publicada; a diferencia de ella, se recupera. Pasa todas las pruebas; máximo por cuadro en este PC, 13,0 ms. En una primera visita la publicada pasa más de 14 s sin mostrar nada; esta aparece a los 2,7 s. La prueba `barrido` marca negros en 325,75, 701 y 702,25, igual que la publicada: el primero es la cara oscura de Venus al pasar.
+- **Abría mal y nadie lo había medido:** en una primera visita (navegador vacío) la página quedaba congelada mientras se compilaban los 78 programas a la vez. `compileAsync` de three compila también lo invisible, así que los turnos que había no servían. Ahora se compila aparte solo lo del comienzo (unos 6 s, sin congelarse) y lo demás en el camino (`pideResto`, `alista` en `src/main.ts`). El sombreador más lento, `interior`, tarda 20 s él solo: va primero, porque no se ve hasta el minuto cuatro.
+- **Si alguien se adelanta** más allá de lo que está listo, el viaje espera en ese borde. Saltar al final apenas abre tarda unos 40 s (RTX 2060).
+- El idioma elegido se recuerda de una obra a otra (`idiomaInicial` en `src/marco/marco.ts`).
+- **Fluidez** (`src/motor/fluidez.ts`): mide lo que tarda la tarjeta de video en cada cuadro y ajusta sola la nitidez de la película (hasta 0,75 píxeles por píxel de página) y, si no basta, la cantidad de puntos (hasta el 43 %, con más luz cada uno); vuelve a subir cuando sobra. No toca el lienzo de la página ni las letras. Antes se achicaba todo, para siempre, y cada cambio congelaba la página unos 200 ms.
+- **Ojo al medir:** Chrome usa la tarjeta integrada (AMD) aunque la RTX 2060 esté disponible. `GPU=fuerte node tools/pruebas.mjs ritmo` mide la RTX; sin eso, la integrada. Con la RTX: media 4,9 ms; pasan de 16,6 a calidad completa 302, 344–348 (Mercurio, 33) y 716, y aligerados no. En la integrada, 18 a 25 ms en vivo; Mercurio, unos 35 durante cinco segundos.
+- El gas de las galaxias (`gas`) cuesta entre un 25 y un 50 % menos: no pide ruidos donde no hay disco. La imagen es la misma (diferencia máxima, 1 de 255).
+
 ## El remake (rama `remake`, 23 de diciembre de 2026)
 
 **Rehecha y probada.** 787 tiempos, unos quince minutos y medio con `A`. La idea y las reglas: `GUION-remake.md`. Hojas del viaje: `docs/remake/viaje-1..3.jpg`.

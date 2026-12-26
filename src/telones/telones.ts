@@ -168,13 +168,15 @@ const gas: Telon = {
     vec2 g = choca(ro, rd, 3.7); if (g.x > g.y) return vec4(0.0); t0 = max(max(t0, g.x), 0.0); t1 = min(t1, g.y); if (t1 <= t0) return vec4(0.0);
     const int N = 34; float dt = (t1 - t0) / float(N), t = t0 + dt * hv(vec3(gl_FragCoord.xy, 3.0)); vec3 col = vec3(0.0); float T = 1.0, paso = min(dt, 0.20);
     for (int i = 0; i < N; i++) {
-      vec3 p = ro + rd * t; t += dt; float r = length(p.xz); if (r > 3.6) continue;
-      float th = atan(p.z, p.x), br = brazo(r, th), pol = brazo(r, th - 0.26 - 0.05 * r), al = 0.045 + 0.030 * r * 0.3; float cl = n3(p * 3.4 + 5.0) * 0.5 + n3(p * 8.5) * 0.32 + n3(p * 21.0) * 0.18, y = p.y / al;
-      float den = exp(-y * y) * exp(-r * 0.62) * (0.10 + 1.5 * br * br) * (0.25 + 1.5 * cl) * ss(3.6, 2.4, r), bul = exp(-(dot(p, p * vec3(1.0, 3.2, 1.0))) * 5.5);
+      vec3 p = ro + rd * t; t += dt; float r = length(p.xz); if (r > 3.6) continue; float al = 0.045 + 0.030 * r * 0.3, y = p.y / al, fino = exp(-y * y), bul = exp(-(dot(p, p * vec3(1.0, 3.2, 1.0))) * 5.5);
+      // (Over the disc there is nothing: its noises are not even asked for.)
+      bool aire = fino < 0.0015 && bul < 0.0015; if (aire && q.x < 0.001) continue;
+      float th = atan(p.z, p.x), br = brazo(r, th), pol = brazo(r, th - 0.26 - 0.05 * r), cl = aire ? 0.5 : n3(p * 3.4 + 5.0) * 0.5 + n3(p * 8.5) * 0.32 + n3(p * 21.0) * 0.18;
+      float den = fino * exp(-r * 0.62) * (0.10 + 1.5 * br * br) * (0.25 + 1.5 * cl) * ss(3.6, 2.4, r);
       float pv = exp(-y * y * 2.6) * pol * pol * ss(0.42, 0.72, cl) * exp(-r * 0.30) * ss(0.22, 0.6, r) * 7.0;
-      vec3 c = mix(vec3(1.0, 0.72, 0.44), vec3(0.42, 0.58, 1.0), ss(0.3, 1.9, r)) * den * 1.25 + vec3(1.0, 0.80, 0.54) * bul * 1.5; float hii = br * br * ss(0.70, 0.86, n3(p * 5.5 + 31.0)) * exp(-y * y); c += vec3(1.0, 0.24, 0.42) * hii * 0.85 * exp(-r * 0.35);
+      vec3 c = mix(vec3(1.0, 0.72, 0.44), vec3(0.42, 0.58, 1.0), ss(0.3, 1.9, r)) * den * 1.25 + vec3(1.0, 0.80, 0.54) * bul * 1.5; float hii = br * br * fino; if (hii > 0.002) hii *= ss(0.70, 0.86, n3(p * 5.5 + 31.0)); c += vec3(1.0, 0.24, 0.42) * hii * 0.85 * exp(-r * 0.35);
       // Ours: from one place outwards.
-      float dd = length(p - vec3(1.62, 0.0, 0.62)) + q.w * 0.9 * (n3(p * 2.2 + 3.0) - 0.5), ll = ss(q.x, q.x - 0.45, dd), fr = exp(-pow((dd - q.x + 0.10) * 6.0, 2.0)) * step(0.001, q.x); c = mix(c, vec3(dot(c, vec3(0.36))) * vec3(0.26, 1.0, 0.76) * 1.35, ll * 0.88) + TU * fr * (den * 3.0 + 0.06) * 0.9;
+      float dd = length(p - vec3(1.62, 0.0, 0.62)) + (q.w * q.x > 0.0 ? q.w * 0.9 * (n3(p * 2.2 + 3.0) - 0.5) : 0.0), ll = ss(q.x, q.x - 0.45, dd), fr = exp(-pow((dd - q.x + 0.10) * 6.0, 2.0)) * step(0.001, q.x); c = mix(c, vec3(dot(c, vec3(0.36))) * vec3(0.26, 1.0, 0.76) * 1.35, ll * 0.88) + TU * fr * (den * 3.0 + 0.06) * 0.9;
       if (q.y > 0.0) { c = mix(c, vec3(1.0, 0.15, 0.045) * (den * 0.55 + bul * 0.8) * (0.5 + cl), q.y); pv *= 1.0 - 0.6 * q.y; }
       col += T * c * paso * 2.6; T *= exp(-pv * paso * 2.2);
     }
